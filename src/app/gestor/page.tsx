@@ -4,6 +4,7 @@ import { CloseReportForm } from "@/components/CloseReportForm";
 import { MapView } from "@/components/MapView";
 import { Card, KpiCard, PageTitle, ReportPhoto, StatusBadge } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { DEMO_MODE } from "@/lib/db";
 import { getRecyclingSummary } from "@/lib/credits";
 import { formatAge, formatDate, formatNumber } from "@/lib/format";
 import { getCollectionSummary, listClosedReports, listOpenReports } from "@/lib/repo";
@@ -28,7 +29,7 @@ export default async function CollectionManagementPage(props: PageProps<"/gestor
     <div>
       <PageTitle
         title="Registros de entulho"
-        subtitle="O que a população registrou. Depois de remover o entulho, dê baixa. Dados simulados para demonstração."
+        subtitle={`O que a população registrou. Depois de remover o entulho, dê baixa.${DEMO_MODE ? " Dados simulados para demonstração." : ""}`}
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

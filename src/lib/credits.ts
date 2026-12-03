@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getDb } from "./db";
+import { getDb, lockUntilCommit } from "./db";
 import {
   MATERIAL_CATEGORY,
   MAX_DELIVERY_QUANTITY,
@@ -45,6 +45,7 @@ export interface IssuedCode {
 export async function issueQrCode(userId: string): Promise<IssuedCode> {
   const db = await getDb();
   return db.transaction(async (tx) => {
+    await lockUntilCommit(tx, `ecocoins:${userId}`);
     await tx.query(`DELETE FROM qr_tokens WHERE user_id = $1 AND used_at IS NULL`, [userId]);
     const code = generateCode();
     const expiresAt = new Date(Date.now() + QR_TTL_SECONDS * 1000);
@@ -126,6 +127,11 @@ export async function registerDelivery(operator: Actor, input: RegisterDeliveryI
     );
     if (!rateRows[0]) throw new DomainError("INVALID", "Material sem tabela de EcoCoins.");
     const points = pointsFor(quantity, rateRows[0].points_per_unit);
+
+    // Uma entrega por vez para a mesma pessoa: senão duas somariam o dia antes de
+    // qualquer uma gravar, e o teto diário seria ultrapassado.
+    const { rows: owner } = await tx.query<{ user_id: string }>(`SELECT user_id FROM qr_tokens WHERE code = $1`, [code]);
+    if (owner[0]) await lockUntilCommit(tx, `ecocoins:${owner[0].user_id}`);
 
     // Uso único e atômico: se duas telas tentarem usar o mesmo código, só uma passa.
     const { rows: consumed } = await tx.query<{ user_id: string }>(
@@ -284,4 +290,55 @@ export async function listRates(): Promise<MaterialRate[]> {
     `SELECT material, label, unit, points_per_unit FROM material_rates ORDER BY points_per_unit DESC`,
   );
   return rows.map((r) => ({ material: r.material, label: r.label, unit: r.unit, pointsPerUnit: r.points_per_unit }));
+}
+
+export interface LedgerItem {
+  id: string;
+  amount: number;
+  title: string;
+  detail: string | null;
+  createdAt: Date;
+}
+
+/**
+ * Extrato: TODOS os lançamentos que formam o saldo (entregas, trocas e estornos),
+ * do mais recente para o mais antigo. A soma da lista completa é o saldo.
+ */
+export async function listLedger(userId: string, limit = 50): Promise<LedgerItem[]> {
+  const db = await getDb();
+  const { rows } = await db.query<{
+    id: string;
+    amount: number;
+    reason: string;
+    created_at: Date;
+    quantity: number | null;
+    unit: MaterialUnit | null;
+    label: string | null;
+    point_name: string | null;
+    capibas: number | null;
+    protocol: string | null;
+  }>(
+    `SELECT l.id, l.amount, l.reason, l.created_at, d.quantity, r.unit, r.label,
+            p.name || CASE WHEN p.neighborhood IS NOT NULL AND p.name NOT ILIKE '%' || p.neighborhood || '%'
+                           THEN ' (' || p.neighborhood || ')' ELSE '' END AS point_name,
+            x.capibas, x.protocol
+     FROM credit_ledger l
+     LEFT JOIN deliveries d ON d.id = l.delivery_id
+     LEFT JOIN material_rates r ON r.material = d.material
+     LEFT JOIN collection_points p ON p.id = d.point_id
+     LEFT JOIN capiba_exchanges x ON x.id = l.capiba_exchange_id
+     WHERE l.user_id = $1 ORDER BY l.created_at DESC, l.id LIMIT $2`,
+    [userId, limit],
+  );
+  return rows.map((row) => {
+    const base = { id: row.id, amount: row.amount, createdAt: row.created_at };
+    if (row.reason === "ENTREGA" && row.label) {
+      const quantity = (row.quantity ?? 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      return { ...base, title: `${row.label} · ${quantity} ${row.unit === "L" ? "L" : "kg"}`, detail: row.point_name };
+    }
+    const capibas = row.capibas === null ? "" : `${row.capibas} Capiba${row.capibas === 1 ? "" : "s"}`;
+    if (row.reason === "TROCA_CAPIBA") return { ...base, title: `Troca simulada por ${capibas}`, detail: row.protocol };
+    if (row.reason === "ESTORNO") return { ...base, title: "Estorno de troca não concluída", detail: capibas || null };
+    return { ...base, title: "Ajuste de saldo", detail: null };
+  });
 }

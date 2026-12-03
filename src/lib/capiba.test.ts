@@ -2,8 +2,15 @@
 import crypto from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { exportUserData } from "./account";
-import { capibaBalance, exchangeForCapibas, listExchanges, simulatedGateway, type CapibaGateway } from "./capiba";
-import { getBalance } from "./credits";
+import {
+  capibaBalance,
+  defaultGateway,
+  exchangeForCapibas,
+  listExchanges,
+  simulatedGateway,
+  type CapibaGateway,
+} from "./capiba";
+import { getBalance, listLedger } from "./credits";
 import { getDb, setDbForTests } from "./db";
 import { ECOCOINS_PER_CAPIBA, MAX_CAPIBAS_PER_EXCHANGE } from "./domain";
 import { upsertUserFromIdentity, type User } from "./repo";
@@ -135,6 +142,26 @@ describe("troca por Moeda Capiba", () => {
     const mine = await listExchanges(ana.id);
     expect(mine.map((x) => x.id)).toEqual([second.id, first.id]);
     expect(await listExchanges(roberto.id)).toHaveLength(1);
+  });
+
+  it("a simulação fica ligada mesmo sem modo demonstração, e CAPIBA_SIMULADA=0 desliga", () => {
+    expect(defaultGateway({})).toBe(simulatedGateway);
+    expect(defaultGateway({ DEMO_MODE: "0" })).toBe(simulatedGateway);
+    expect(defaultGateway({ CAPIBA_SIMULADA: "0" })).toBeNull();
+  });
+
+  it("o extrato explica troca e estorno, e a soma dele é o saldo", async () => {
+    await credit(ana.id, 900);
+    await exchangeForCapibas(ana.id, 2, simulatedGateway);
+    await expect(exchangeForCapibas(ana.id, 3, failing)).rejects.toThrow();
+
+    const ledger = await listLedger(ana.id);
+    expect(ledger.reduce((sum, item) => sum + item.amount, 0)).toBe(await getBalance(ana.id));
+    expect(ledger.map((item) => item.title).sort()).toEqual(
+      ["Ajuste de saldo", "Estorno de troca não concluída", "Troca simulada por 2 Capibas", "Troca simulada por 3 Capibas"].sort(),
+    );
+    expect(ledger.find((item) => item.title === "Troca simulada por 2 Capibas")?.detail).toMatch(/^SIM-/);
+    expect(await listLedger(roberto.id)).toEqual([]);
   });
 
   it("as trocas entram no arquivo de dados do titular (LGPD)", async () => {

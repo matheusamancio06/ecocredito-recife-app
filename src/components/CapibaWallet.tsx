@@ -11,7 +11,7 @@ export function CapibaWallet({ capibas }: { capibas: number }) {
         <p className="text-5xl font-extrabold tracking-tight text-brand-strong">{formatNumber(capibas)}</p>
         <p className="text-sm text-ink-muted">Moeda Capiba (simulada)</p>
         <p className="mt-3 text-xs text-ink-muted">
-          Soma das trocas feitas aqui. No ambiente real, elas apareceriam na sua carteira do Conecta Recife.
+          Soma das trocas simuladas feitas aqui. Elas não existem na sua carteira do Conecta Recife.
         </p>
       </Card>
 

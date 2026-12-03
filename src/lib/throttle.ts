@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getDb } from "./db";
+import { getDb, lockUntilCommit } from "./db";
 
 /**
  * Limite de tentativas por chave, gravado no banco (e não na memória do
@@ -12,6 +12,8 @@ export async function hitLimit(bucket: string, limit: number, windowSeconds: num
   const db = await getDb();
   const since = new Date(Date.now() - windowSeconds * 1000);
   return db.transaction(async (tx) => {
+    // Sem a trava, uma rajada de tentativas passava inteira pelo limite.
+    await lockUntilCommit(tx, `limite:${bucket}`);
     await tx.query(`DELETE FROM rate_events WHERE bucket = $1 AND created_at < $2`, [bucket, since]);
     const { rows } = await tx.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM rate_events WHERE bucket = $1 AND created_at >= $2`,

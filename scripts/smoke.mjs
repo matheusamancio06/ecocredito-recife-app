@@ -6,8 +6,11 @@
  *
  * Confere o que os testes unitários não alcançam: rotas reais respondendo,
  * cabeçalhos de segurança, sessão de verdade por cookie, permissão por perfil e
- * a garantia de que as funções retiradas do app não voltaram por engano. Exige o
- * servidor em modo demonstração (DEMO_MODE=1), porque usa o login simulado.
+ * a garantia de que as funções retiradas do app não voltaram por engano.
+ *
+ * Com o servidor em modo demonstração (DEMO_MODE=1) percorre também as telas de
+ * cada perfil, pelo login simulado. No site de verdade (sem demonstração) confere
+ * só o que não cria dado nenhum, incluindo que o login simulado não existe.
  */
 
 const base = (process.argv[2] ?? process.env.SMOKE_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -79,12 +82,14 @@ async function main() {
   const healthBody = await health.json();
   check("/api/saude responde 200", health.status === 200, `status ${health.status}`);
   check("migrações em dia", healthBody.migracao?.aplicada === healthBody.migracao?.esperada, JSON.stringify(healthBody.migracao));
-  check("modo demonstração ligado", healthBody.modoDemonstracao === true, "rode com DEMO_MODE=1");
+  const demoMode = healthBody.modoDemonstracao === true;
+  console.log(demoMode ? "  (servidor em modo demonstração)" : "  (site com contas reais)");
 
   section("Páginas públicas");
   for (const path of [
     "/",
     "/login",
+    "/cadastro",
     "/onde-descartar",
     "/onde-descartar?categoria=ENTULHO",
     "/onde-descartar?atendente=1",
@@ -121,6 +126,27 @@ async function main() {
   const photo = await fetch(`${base}/api/fotos/demo-ANTES`);
   check("foto exige sessão", photo.status === 401, `status ${photo.status}`);
 
+  if (!demoMode) {
+    section("Site com contas reais");
+    const demoForm = new FormData();
+    demoForm.append("persona", "gestora");
+    const demoLogin = await fetch(`${base}/api/demo/login`, { method: "POST", body: demoForm });
+    check("o login de demonstração não existe", demoLogin.status === 404, `status ${demoLogin.status}`);
+    const loginPage = await (await fetch(`${base}/login`)).text();
+    check("a tela de entrada não oferece personagens", !loginPage.includes("Marina Albuquerque"));
+    check("a tela de entrada leva ao cadastro", loginPage.includes("/cadastro"));
+    for (const path of ["/api/carteira", "/api/ocorrencias", "/api/resumo", "/api/minha-conta/dados"]) {
+      const response = await fetch(`${base}${path}`);
+      check(`${path} sem sessão responde 401`, response.status === 401, `status ${response.status}`);
+    }
+    for (const path of ["/api/materiais", "/api/pontos?atendente=1"]) {
+      const response = await fetch(`${base}${path}`);
+      check(`${path} público responde 200`, response.status === 200, `status ${response.status}`);
+    }
+    finish();
+    return;
+  }
+
   section("Funções retiradas do app não voltaram");
   const removed = [
     "/gestor/triagem",
@@ -156,6 +182,7 @@ async function main() {
   check("cidadã não vê menus retirados", !/Avisos|Painel|Triagem|Administração/.test(myRecords));
   const wallet = await (await citizen.fetch("/carteira")).text();
   check("carteira mostra saldo e QR", wallet.includes("Seu saldo") && wallet.includes("Código para o operador"));
+  check("carteira mostra o extrato", wallet.includes("Extrato"));
   check("carteira oferece a troca por Moeda Capiba", wallet.includes("Trocar por Moeda Capiba"));
   check("carteira mostra as Capibas e o que a Capiba compra", wallet.includes("Suas Capibas") && wallet.includes("feirinha") && wallet.includes("VEM"));
   check("carteira não tem catálogo de resgate nem comprovantes", !/Resgatar|comprovante/i.test(wallet));
@@ -249,6 +276,10 @@ async function main() {
     `status ${withoutConsent.status} — ${consentBody.error ?? ""}`,
   );
 
+  finish();
+}
+
+function finish() {
   console.log(`\n${checks - failures}/${checks} verificações passaram.`);
   if (failures > 0) {
     console.log(`${failures} falha(s).`);

@@ -132,4 +132,4 @@ export const MAX_EXCHANGES_PER_HOUR = 10;
 
 // Versão do aviso de privacidade. Ao mudar o texto, suba a versão: quem já
 // aceitou precisa aceitar de novo (LGPD, art. 8º, §6º).
-export const CONSENT_VERSION = "2026-09-21";
+export const CONSENT_VERSION = "2026-12-01";

@@ -50,6 +50,12 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ ok: false, error: "Envio inválido." }, { status: 400 });
   }
 
+  // Envio vindo da fila do aparelho: só vale para a conta que o guardou.
+  const owner = formData.get("dono");
+  if (owner && owner !== user.id) {
+    return Response.json({ ok: false, error: "Este registro foi guardado por outra conta." }, { status: 409 });
+  }
+
   const result = await intakeReport(user.id, formData);
   if (!result.ok) return Response.json(result, { status: 400 });
 

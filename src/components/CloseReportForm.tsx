@@ -22,7 +22,10 @@ export function CloseReportForm({ reportId }: { reportId: string }) {
         />
       </fieldset>
 
-      <Field label="Observação (opcional)" hint="Obrigatória se o registro não procede: diga o que foi encontrado.">
+      <Field
+        label="Observação"
+        hint="Opcional se o entulho foi removido. Obrigatória se o registro não procede: diga o que foi encontrado."
+      >
         <input name="note" maxLength={NOTE_MAX_LENGTH} className={inputClass} placeholder="Ex.: 2 caçambas removidas" />
       </Field>
 

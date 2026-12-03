@@ -8,6 +8,7 @@ import { HOME_BY_ROLE, requireUser } from "@/lib/auth";
 import { exchangeForCapibas } from "@/lib/capiba";
 import { loginAsDemoPersona } from "@/lib/demo-login";
 import { MAX_EXCHANGES_PER_HOUR, NOTE_MAX_LENGTH } from "@/lib/domain";
+import { safeDestination } from "@/lib/redirects";
 import { DomainError, closeReport } from "@/lib/repo";
 import { destroySession, revokeAllSessions } from "@/lib/session";
 import { hitLimit } from "@/lib/throttle";
@@ -59,7 +60,8 @@ export async function acceptConsentAction(_prev: ActionState, formData: FormData
   const user = await requireUser();
   if (formData.get("aceito") !== "1") return { error: "É preciso aceitar para usar o app." };
   await acceptConsent(user.id);
-  redirect(text(formData, "destino") || HOME_BY_ROLE[user.role]);
+  // O campo vem do navegador e pode ser adulterado: só vale um caminho do próprio app.
+  redirect(safeDestination(text(formData, "destino"), HOME_BY_ROLE[user.role]));
 }
 
 export async function deleteAccountAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -82,6 +84,9 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
 export async function exchangeCapibaAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser("CIDADAO");
   const capibas = Number(text(formData, "capibas").trim());
+  if (formData.get("ciente") !== "1") {
+    return { error: "Confirme que você sabe que a troca é uma simulação." };
+  }
   if (!(await hitLimit(`capiba:${user.id}`, MAX_EXCHANGES_PER_HOUR, 3600))) {
     return { error: "Muitas trocas seguidas. Espere um pouco e tente de novo." };
   }
@@ -91,7 +96,7 @@ export async function exchangeCapibaAction(_prev: ActionState, formData: FormDat
     const plural = exchange.capibas === 1 ? "Capiba" : "Capibas";
     return {
       ok: exchange.simulated
-        ? `Troca simulada: ${exchange.capibas} ${plural} por ${exchange.ecocoins} EcoCoins (protocolo ${exchange.protocol}). No ambiente real, as Capibas chegam à sua carteira do Conecta Recife.`
+        ? `Troca simulada: ${exchange.capibas} ${plural} por ${exchange.ecocoins} EcoCoins (protocolo ${exchange.protocol}). Nenhuma Capiba de verdade foi creditada.`
         : `${exchange.capibas} ${plural} creditada(s) na sua carteira do Conecta Recife (protocolo ${exchange.protocol}).`,
     };
   } catch (error) {

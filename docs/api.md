@@ -45,6 +45,7 @@ camadas separadas:
 | `GET /api/fotos/{nome}` | Quem estiver logado e puder ver aquela foto (dono, gestão) | Devolve a imagem | 200 · 401 · 404 |
 | `GET /api/minha-conta/dados` | Qualquer usuário logado | Baixa todos os dados da própria conta em JSON (LGPD), inclusive trocas por Capiba | 200 · 401 |
 | `GET /api/saude` | Público | Confere o banco e a versão das migrações | 200 `{ok, banco, migracao}` · 503 |
+| `GET /api/auth/google/login` e `/callback` | Público | Entrar com Google: OpenID Connect com PKCE, `state` e `nonce`; valida a assinatura do token e exige e-mail confirmado | redireciona · 503 sem configuração |
 | `GET /api/auth/govbr/login` e `/callback` | Público | Login Único gov.br (só onde há credenciais) | redireciona · 503 sem configuração |
 | `POST /api/demo/login` | Público, **só com `DEMO_MODE=1`** | Login simulado (usado pelo teste de fumaça) | 200 · 400 · 404 em produção |
 
@@ -52,7 +53,11 @@ camadas separadas:
 
 | Ação | Perfil | O que faz |
 |---|---|---|
-| `loginAsPersona`, `logout`, `logoutEverywhere` | todos | Entrar (demonstração), sair e encerrar todas as sessões |
+| `registerAction` | público | Cria a conta por e-mail e senha (limite por endereço de rede). Sempre como cidadão |
+| `loginAction` | público | Entra por e-mail e senha (limite por e-mail e por endereço; mensagem igual para e-mail ou senha errados) |
+| `changePasswordAction` | logado | Cria ou troca a senha (exige a atual, se houver) e encerra os outros aparelhos |
+| `logout`, `logoutEverywhere` | logado | Sair e encerrar todas as sessões |
+| `loginAsPersona` | só com `DEMO_MODE=1` | Entrar como personagem fictício (desenvolvimento e testes) |
 | `acceptConsentAction` | logado | Registra o aceite do aviso de privacidade |
 | `deleteAccountAction` | logado | Exclui a conta (anonimiza os dados) |
 | `closeReportAction` | Gestão de coleta | Dá baixa em um registro (`BAIXADA` ou `IMPROCEDENTE`), com foto e nota opcionais |
@@ -72,12 +77,14 @@ camadas separadas:
 
 ## Segurança aplicada em toda entrada
 
-- Sessão no servidor (tabela `sessions`), cookie assinado; perfil conferido em cada rota e ação.
-- Limites: tentativas de código QR e troca por Capiba (tabela `rate_events`) e número de registros por hora.
+- Sessão no servidor (tabela `sessions`), cookie assinado (HttpOnly, Secure, SameSite); perfil conferido em cada rota e ação.
+- Perfis de gestão e de operador só para e-mail confirmado pelo Google e listado em `GESTOR_EMAILS` ou `OPERADOR_EMAILS`.
+- Senhas só como hash `scrypt` com sal; os formulários usam `POST`.
+- Limites: entrada, cadastro, tentativas de código QR e troca por Capiba (tabela `rate_events`, com o e-mail e o endereço só como resumo) e número de registros por hora.
 - Validação dos dados com `zod` e restrições `CHECK` no banco.
 - Cabeçalhos de segurança e política de conteúdo (conferidos pelo teste de fumaça).
 
 ## Como testar
 
-`npm test` roda os 117 testes das regras contra um Postgres embutido. Com o app no ar,
+`npm test` roda os 153 testes das regras contra um Postgres embutido. Com o app no ar,
 `node scripts/smoke.mjs <url>` confere as rotas, a permissão por perfil e os cabeçalhos num servidor de verdade.

@@ -15,6 +15,8 @@ const STORE = "ocorrencias-pendentes";
 
 export interface PendingReport {
   id: string;
+  /** Conta que fez o registro. Num aparelho compartilhado, ele só sai por ela. */
+  owner: string;
   createdAt: number;
   /** Campos do formulário, menos a foto. */
   fields: Record<string, string>;
@@ -65,9 +67,10 @@ function announce(): void {
   window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT));
 }
 
-export async function enqueue(fields: Record<string, string>, photo: Blob): Promise<void> {
+export async function enqueue(owner: string, fields: Record<string, string>, photo: Blob): Promise<void> {
   const item: PendingReport = {
     id: crypto.randomUUID(),
+    owner,
     createdAt: Date.now(),
     fields,
     photo,
@@ -77,18 +80,10 @@ export async function enqueue(fields: Record<string, string>, photo: Blob): Prom
   announce();
 }
 
-export async function listPending(): Promise<PendingReport[]> {
+/** Só os registros guardados por esta conta; os de outra pessoa não aparecem nem são enviados. */
+export async function listPending(owner: string): Promise<PendingReport[]> {
   const items = await withStore("readonly", (store) => run(store.getAll() as IDBRequest<PendingReport[]>));
-  return items.sort((a, b) => a.createdAt - b.createdAt);
-}
-
-export async function countPending(): Promise<number> {
-  try {
-    return await withStore("readonly", (store) => run(store.count()));
-  } catch {
-    // Navegação privada ou armazenamento bloqueado: a fila simplesmente não existe.
-    return 0;
-  }
+  return items.filter((item) => item.owner === owner).sort((a, b) => a.createdAt - b.createdAt);
 }
 
 export async function remove(id: string): Promise<void> {
@@ -115,10 +110,10 @@ export const MAX_ATTEMPTS = 3;
  * Reenvia o que está guardado. Erro de rede mantém o item na fila; recusa do
  * servidor (400) conta uma tentativa e, no limite, para de tentar.
  */
-export async function flushQueue(): Promise<FlushResult> {
+export async function flushQueue(owner: string): Promise<FlushResult> {
   let sent = 0;
   let failed = 0;
-  const pending = await listPending();
+  const pending = await listPending(owner);
 
   for (const item of pending) {
     if (item.attempts >= MAX_ATTEMPTS) {
@@ -128,6 +123,8 @@ export async function flushQueue(): Promise<FlushResult> {
     const body = new FormData();
     for (const [key, value] of Object.entries(item.fields)) body.append(key, value);
     body.append("photo", new File([item.photo], "foto.jpg", { type: "image/jpeg" }));
+    // O servidor confere: se a conta mudou no meio do envio, ele recusa.
+    body.append("dono", item.owner);
 
     let response: Response;
     try {
@@ -143,10 +140,12 @@ export async function flushQueue(): Promise<FlushResult> {
       continue;
     }
     if (response.status >= 500) break; // problema do servidor: tentamos de novo depois
+    // Sessão vencida ou outra conta no aparelho: o registro espera o dono, sem contar tentativa.
+    if (response.status === 401 || response.status === 409) break;
     const data = (await response.json().catch(() => null)) as { error?: string } | null;
     await markAttempt(item, data?.error ?? "Não foi possível enviar.");
     failed += 1;
   }
 
-  return { sent, failed, remaining: await countPending() };
+  return { sent, failed, remaining: (await listPending(owner)).length };
 }

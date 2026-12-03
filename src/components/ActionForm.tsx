@@ -25,6 +25,7 @@ export function ActionForm({
   return (
     <PendingContext.Provider value={pending}>
       <form
+        method="post"
         className={className}
         onSubmit={(event) => {
           event.preventDefault();

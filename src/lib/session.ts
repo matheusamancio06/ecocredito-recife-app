@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { getDb } from "./db";
 
 const COOKIE_NAME = "eco_session";
+/** Cookie da prova de "acabei de entrar pelo Google" (ver google-proof.ts). */
+export const GOOGLE_PROOF_COOKIE = "eco_google_recente";
 const MAX_AGE_SECONDS = 60 * 60 * 8;
 
 export function getSecret(): string {
@@ -56,6 +58,8 @@ export async function createSession(userId: string, userAgent: string | null = n
     new Date(Date.now() + MAX_AGE_SECONDS * 1000),
   ]);
   const store = await cookies();
+  // Uma sessão nova não herda a prova de outra entrada. O retorno do Google a recria.
+  store.delete(GOOGLE_PROOF_COOKIE);
   store.set(COOKIE_NAME, encodeSession(id), {
     httpOnly: true,
     sameSite: "lax",
@@ -73,6 +77,7 @@ export async function destroySession(): Promise<void> {
     await db.query(`UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL`, [id]);
   }
   store.delete(COOKIE_NAME);
+  store.delete(GOOGLE_PROOF_COOKIE);
 }
 
 /** Encerra todas as sessões da pessoa (trocou de perfil, perdeu o aparelho). */

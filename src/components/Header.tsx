@@ -32,6 +32,11 @@ export async function Header() {
           Protótipo acadêmico · dados simulados · login gov.br simulado
         </p>
       )}
+      {!DEMO_MODE && (
+        <p className="bg-ink px-4 py-1 text-center text-xs font-semibold text-white">
+          Projeto acadêmico, sem vínculo com a Prefeitura do Recife · troca por Capiba simulada
+        </p>
+      )}
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
         <Link href={user ? HOME_BY_ROLE[user.role] : "/"} className="flex items-center gap-2 font-extrabold tracking-tight">
           <span aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-brand text-sm text-ink">

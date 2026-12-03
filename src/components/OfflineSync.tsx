@@ -8,13 +8,15 @@ import { MAX_ATTEMPTS, QUEUE_CHANGED_EVENT, flushQueue, listPending } from "@/li
  * Cuida da fila offline em segundo plano: tenta enviar ao abrir o app e sempre
  * que a conexão volta, e mostra uma faixa enquanto houver algo guardado.
  */
-export function OfflineSync() {
+export function OfflineSync({ ownerId }: { ownerId: string | null }) {
   const router = useRouter();
   const [pending, setPending] = useState(0);
   const [stuck, setStuck] = useState(0);
   const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
+    // Sem cidadão conectado não há o que mostrar nem enviar.
+    if (!ownerId) return;
     let alive = true;
 
     const apply = (items: { attempts: number }[]) => {
@@ -24,16 +26,16 @@ export function OfflineSync() {
     };
 
     const refresh = () => {
-      listPending().then(apply, () => apply([]));
+      listPending(ownerId).then(apply, () => apply([]));
     };
 
     const sync = () => {
-      listPending().then((items) => {
+      listPending(ownerId).then((items) => {
         if (!alive) return;
         apply(items);
         if (items.length === 0 || !navigator.onLine) return;
         setSyncing(true);
-        flushQueue()
+        flushQueue(ownerId)
           .then((result) => {
             // Chegou registro novo no servidor: a lista da tela precisa refletir isso.
             if (result.sent > 0) router.refresh();
@@ -55,9 +57,9 @@ export function OfflineSync() {
       window.removeEventListener(QUEUE_CHANGED_EVENT, refresh);
       window.removeEventListener("online", sync);
     };
-  }, [router]);
+  }, [router, ownerId]);
 
-  if (pending === 0) return null;
+  if (!ownerId || pending === 0) return null;
 
   return (
     <div

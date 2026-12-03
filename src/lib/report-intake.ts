@@ -2,6 +2,7 @@ import { MAX_ACTIONS_PER_HOUR, NOTE_MAX_LENGTH } from "./domain";
 import { isWithinRecifeArea } from "./geo";
 import { reportSchema } from "./report-schema";
 import { confirmIfDuplicate, countRecentActivity, createReport, type CreateReportResult } from "./repo";
+import { hitLimit } from "./throttle";
 import { UploadError, deleteImage, normalizePhoto, readUpload, storeImageBytes } from "./uploads";
 
 // Um registro guardado no aparelho (sem internet) pode demorar a chegar.
@@ -44,6 +45,12 @@ export async function intakeReport(userId: string, formData: FormData): Promise<
 
   const recent = await countRecentActivity(userId, new Date(Date.now() - 3_600_000));
   if (recent >= MAX_ACTIONS_PER_HOUR) {
+    return { ok: false, error: "Você já enviou vários registros ou confirmações na última hora. Tente novamente mais tarde." };
+  }
+
+  // A conta acima não segura uma rajada (todos contam antes de alguém gravar). Esta
+  // segunda barreira é atômica e vale também antes de processar a foto.
+  if (!(await hitLimit(`envio:${userId}`, MAX_ACTIONS_PER_HOUR, 3600))) {
     return { ok: false, error: "Você já enviou vários registros ou confirmações na última hora. Tente novamente mais tarde." };
   }
 

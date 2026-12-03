@@ -67,7 +67,7 @@ export function WalletQr() {
 
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <div className="grid size-[17rem] place-items-center rounded-2xl border border-line bg-white p-3">
+      <div className="grid aspect-square w-full max-w-[17rem] place-items-center rounded-2xl border border-line bg-white p-3">
         {active ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={issued.image} alt="QR Code para mostrar ao operador do ponto" className="size-full" />

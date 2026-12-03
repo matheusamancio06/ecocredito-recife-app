@@ -2,7 +2,7 @@
 
 import QRCode from "qrcode";
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
+import { mustAcceptNotice, requireUser } from "@/lib/auth";
 import { claimQrCode, formatCode, issueQrCode, registerDelivery } from "@/lib/credits";
 import { MAX_CODE_ATTEMPTS_PER_HOUR } from "@/lib/domain";
 import { DomainError } from "@/lib/repo";
@@ -15,6 +15,7 @@ export type IssuedQr =
 /** Emite o código de uso único do cidadão e o desenha como QR Code. */
 export async function issueQrAction(): Promise<IssuedQr> {
   const user = await requireUser("CIDADAO");
+  if (await mustAcceptNotice(user)) return { ok: false, error: "Aceite o aviso de privacidade para usar a carteira." };
   // Um código por vez já é garantido pela emissão; o limite evita que um script
   // fique gerando códigos em sequência.
   if (!(await hitLimit(`qr:${user.id}`, 20, 600))) {

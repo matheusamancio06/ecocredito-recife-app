@@ -10,7 +10,7 @@ import { NOTE_MAX_LENGTH } from "@/lib/domain";
 export const metadata: Metadata = { title: "Registrar entulho" };
 
 export default async function ReportPage() {
-  await requireCitizenWithConsent();
+  const user = await requireCitizenWithConsent();
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -19,7 +19,7 @@ export default async function ReportPage() {
         subtitle="Leva cerca de um minuto. Se este ponto já foi registrado, sua confirmação ajuda a priorizar."
       />
 
-      <ReportForm>
+      <ReportForm ownerId={user.id}>
         <PhotoInput name="photo" label="Foto do entulho" hint="Evite enquadrar pessoas e placas de veículos." />
 
         <LocationPicker />

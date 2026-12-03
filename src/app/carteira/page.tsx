@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CapibaExchange } from "@/components/CapibaExchange";
 import { Card, PageTitle } from "@/components/ui";
 import { WalletQr } from "@/components/WalletQr";
 import { CapibaWallet } from "@/components/CapibaWallet";
 import { capibaBalance, defaultGateway, listExchanges } from "@/lib/capiba";
-import { getBalance, listDeliveries, listRates } from "@/lib/credits";
-import { requireUser } from "@/lib/auth";
+import { getBalance, listLedger, listRates } from "@/lib/credits";
+import { mustAcceptNotice, requireUser } from "@/lib/auth";
 import { formatDateTime, formatNumber } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Reciclar" };
 
 export default async function WalletPage() {
   const user = await requireUser("CIDADAO");
+  if (await mustAcceptNotice(user)) redirect("/consentimento?destino=/carteira");
   const [balance, history, rates, exchanges, capibas] = await Promise.all([
     getBalance(user.id),
-    listDeliveries(user.id),
+    listLedger(user.id),
     listRates(),
     listExchanges(user.id),
     capibaBalance(user.id),
@@ -29,13 +31,13 @@ export default async function WalletPage() {
       />
 
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Card className="text-center">
             <p className="text-sm font-semibold text-ink-muted">Seu saldo</p>
             <p className="text-5xl font-extrabold tracking-tight text-brand-strong">{formatNumber(balance)}</p>
             <p className="text-sm text-ink-muted">EcoCoins</p>
             <p className="mt-3 text-xs text-ink-muted">
-              O saldo fica guardado e não expira. Você pode trocá-lo por Moeda Capiba, logo abaixo.
+              O saldo fica guardado na sua conta. Você pode simular a troca por Moeda Capiba, logo abaixo.
             </p>
           </Card>
 
@@ -54,24 +56,31 @@ export default async function WalletPage() {
           </Card>
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Card>
-            <h2 className="mb-3 text-lg font-bold">Histórico</h2>
+            <h2 className="mb-1 text-lg font-bold">Extrato</h2>
+            <p className="mb-3 text-xs text-ink-muted">Cada entrada e saída que forma o seu saldo.</p>
             {history.length === 0 ? (
-              <p className="text-sm text-ink-muted">Nenhuma entrega registrada ainda.</p>
+              <p className="text-sm text-ink-muted">
+                Nada por aqui ainda. O saldo começa em zero e cresce a cada entrega conferida por um operador.
+              </p>
             ) : (
               <ul className="divide-y divide-line">
-                {history.map((d) => (
-                  <li key={d.id} className="flex items-start justify-between gap-3 py-2.5">
+                {history.map((item) => (
+                  <li key={item.id} className="flex items-start justify-between gap-3 py-2.5">
                     <div className="min-w-0">
-                      <p className="text-sm font-bold">
-                        {d.label} · {formatNumber(d.quantity, 1)} {d.unit === "L" ? "L" : "kg"}
-                      </p>
+                      <p className="text-sm font-bold">{item.title}</p>
                       <p className="truncate text-xs text-ink-muted">
-                        {d.pointName} · {formatDateTime(d.createdAt)}
+                        {item.detail ? `${item.detail} · ` : ""}
+                        {formatDateTime(item.createdAt)}
                       </p>
                     </div>
-                    <p className="shrink-0 font-extrabold tabular-nums text-brand-strong">+{formatNumber(d.points)}</p>
+                    <p
+                      className={`shrink-0 font-extrabold tabular-nums ${item.amount > 0 ? "text-brand-strong" : "text-danger"}`}
+                    >
+                      {item.amount > 0 ? "+" : "−"}
+                      {formatNumber(Math.abs(item.amount))}
+                    </p>
                   </li>
                 ))}
               </ul>

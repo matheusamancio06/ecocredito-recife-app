@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { deleteAccountAction, logoutEverywhere } from "@/app/actions";
+import { changePasswordAction } from "@/app/auth-actions";
 import { ActionForm, SubmitButton } from "@/components/ActionForm";
 import { Card, Field, PageTitle, inputClass } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/domain";
 import { formatDateTime } from "@/lib/format";
-import { listSessions } from "@/lib/session";
+import { hasGoogleProof } from "@/lib/google-proof";
+import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
+import { GOOGLE_PROOF_COOKIE, listSessions } from "@/lib/session";
+import { getLoginMethods } from "@/lib/signin";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
@@ -38,7 +43,11 @@ function deviceName(userAgent: string | null): string {
 
 export default async function AccountPage() {
   const user = await requireUser();
-  const sessions = await listSessions(user.id);
+  const [sessions, access] = await Promise.all([listSessions(user.id), getLoginMethods(user.id)]);
+  const methods = [access.usesGoogle && "Google", access.hasPassword && "e-mail e senha"].filter(Boolean).join(" e ");
+  const justUsedGoogle =
+    access.usesGoogle && hasGoogleProof((await cookies()).get(GOOGLE_PROOF_COOKIE)?.value, user.id);
+  const asksCurrentPassword = access.hasPassword && !justUsedGoogle;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -48,14 +57,74 @@ export default async function AccountPage() {
         <Card>
           <h2 className="text-lg font-bold">{user.displayName}</h2>
           <p className="text-sm text-ink-muted">{ROLE_LABEL[user.role]}</p>
+          {access.email && (
+            <dl className="mt-3 space-y-1 text-sm">
+              <div>
+                <dt className="inline font-semibold">E-mail: </dt>
+                <dd className="inline break-all">
+                  {access.email} {access.emailVerified ? "(confirmado pelo Google)" : "(não confirmado)"}
+                </dd>
+              </div>
+              <div>
+                <dt className="inline font-semibold">Como você entra: </dt>
+                <dd className="inline">{methods}</dd>
+              </div>
+            </dl>
+          )}
           <p className="mt-3 text-sm">
-            O sistema não guarda o seu CPF, só um código derivado dele. Detalhes no{" "}
+            O que o sistema guarda sobre você está no{" "}
             <Link href="/privacidade" className="font-semibold text-brand-strong underline">
               aviso de privacidade
             </Link>
             .
           </p>
         </Card>
+
+        {access.email && (
+          <Card>
+            <h2 className="text-lg font-bold">{access.hasPassword ? "Trocar a senha" : "Criar uma senha"}</h2>
+            <p className="mb-3 text-sm text-ink-muted">
+              {!access.hasPassword
+                ? "Opcional: com uma senha você também entra sem o botão do Google."
+                : justUsedGoogle
+                  ? "Você acabou de entrar com o Google: por 10 minutos dá para criar uma senha nova sem informar a antiga. Ao salvar, os outros aparelhos são desconectados."
+                  : "Ao salvar, os outros aparelhos são desconectados."}
+            </p>
+            <ActionForm action={changePasswordAction} className="space-y-3">
+              {asksCurrentPassword && (
+                <Field label="Senha atual">
+                  <input
+                    name="atual"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    maxLength={PASSWORD_MAX}
+                    className={inputClass}
+                  />
+                </Field>
+              )}
+              <Field label="Senha nova" hint={`Pelo menos ${PASSWORD_MIN} caracteres.`}>
+                <input
+                  name="nova"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={PASSWORD_MIN}
+                  maxLength={PASSWORD_MAX}
+                  className={inputClass}
+                />
+              </Field>
+              <SubmitButton variant="secondary" pendingText="Salvando…">
+                Salvar senha
+              </SubmitButton>
+              {asksCurrentPassword && access.usesGoogle && (
+                <p className="text-sm text-ink-muted">
+                  Esqueceu a senha atual? Saia, entre com o Google e volte aqui em até 10 minutos.
+                </p>
+              )}
+            </ActionForm>
+          </Card>
+        )}
 
         <Card>
           <h2 className="text-lg font-bold">Baixar meus dados</h2>
@@ -102,7 +171,7 @@ export default async function AccountPage() {
         <Card className="border-danger/30">
           <h2 className="text-lg font-bold text-danger">Encerrar minha conta</h2>
           <p className="mb-1 text-sm">
-            Nome, identificador do gov.br e código do CPF são apagados, junto com o saldo de EcoCoins.
+            Nome, e-mail, senha e ligação com o Google são apagados, junto com o saldo de EcoCoins.
           </p>
           <p className="mb-3 text-sm text-ink-muted">
             Os registros de entulho que você fez continuam, sem dono identificado: eles registram um problema em via
