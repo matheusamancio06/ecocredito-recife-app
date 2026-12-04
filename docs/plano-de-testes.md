@@ -68,4 +68,4 @@ Não achei defeito. Só testei o caso 6, que passou, então isso não diz nada s
 
 ## Conclusão
 
-Dos 24 casos, 1 foi testado e passou (caso 6). Os outros 23 ficaram como "não testado": eu só tinha acesso à conta de operador e não tinha conta de cidadão nem de gestão. Esses casos precisam ser feitos com o Cauã (cidadão) e o Matheus (gestão). Nenhum caso do plano antigo foi apagado: o plano foi refeito com os 24 casos do PDF.
+Dos 24 casos, 1 foi testado e passou (caso 6). Também testei os 3 endereços de API opcionais, que responderam como o esperado. Os outros 23 casos ficaram como "não testado": eu só tinha acesso à conta de operador e não tinha conta de cidadão nem de gestão. Esses casos precisam ser feitos com o Cauã (cidadão) e o Matheus (gestão).
