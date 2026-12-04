@@ -58,9 +58,9 @@
 
 | Endereço | Esperado | Obtido |
 |----------|----------|--------|
-| `/api/materiais` | Responde | não testado |
-| `/api/pontos?categoria=ENTULHO&lat=-8.05&lng=-34.9&limite=3` | Responde | não testado |
-| `/api/carteira` sem login | Erro 401 | não testado |
+| | `/api/materiais` | Responde | Respondeu `"ok":true` com 6 materiais (óleo, eletrônicos, alumínio, PET, vidro, papelão); vidro = 30 EcoCoins por kg |
+| `/api/pontos?categoria=ENTULHO&lat=-8.05&lng=-34.9&limite=3` | Responde | Respondeu `"ok":true`, `"total":3`, 3 ecoestações (Torre, Campo Grande, Arruda), ordenadas por distância |
+| `/api/carteira` sem login | Erro 401 | Respondeu `"ok":false,"error":"Sessão expirada. Entre de novo."`; código HTTP não conferido |
 
 ## Defeitos encontrados
 
