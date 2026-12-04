@@ -2,8 +2,8 @@
 
 - **Data:** 04/12/2026
 - **Site:** https://ecocredito-recife-app.vercel.app
-- **Computador:** Chrome no Windows (versão: ____)
-- **Celular:** modelo ____, Chrome (versão: ____)
+- **Computador:** Chrome 157.0.8103.79 (64 bits) no Windows
+- **Celular:** iPhone 15, Chrome 449.2.1027427929
 - **Testadores:** Rômulo (operador), Cauã (cidadão), Matheus (gestão)
 - **Verificação inicial:** `/api/saude` respondeu `"ok":true`, `"banco":"ok"`, migração 3 de 3.
 - **Dados de teste:** nas observações dos registros, escrevi `[TESTE]` no começo.
