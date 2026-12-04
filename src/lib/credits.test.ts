@@ -63,6 +63,15 @@ describe("EcoCrédito: entrega, código e livro-razão", () => {
     ecoOperator = asActor(opEco);
   });
 
+  it("o código vale 2 minutos", async () => {
+    const before = Date.now();
+    const { expiresAt } = await issueQrCode(ana.id);
+    const seconds = (expiresAt.getTime() - before) / 1000;
+    // 120 escrito à mão de propósito: comparar com a constante do app nunca falharia.
+    expect(seconds).toBeGreaterThan(115);
+    expect(seconds).toBeLessThanOrEqual(125);
+  });
+  
   it("emite um código, invalida o anterior e permite conferir sem consumir", async () => {
     const first = await issueQrCode(ana.id);
     const second = await issueQrCode(ana.id);
