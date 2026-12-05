@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getDb, type Queryable } from "./db";
+import { getDb, lockUntilCommit, type Queryable } from "./db";
 import { RECURRENCE_WINDOW_DAYS, SAME_SPOT_METERS, type Role, type Status } from "./domain";
 import { haversineMeters, type LatLng } from "./geo";
 import { hashCpf, type GovIdentity, type RoleAssignment } from "./identity";
@@ -18,7 +18,8 @@ export class DomainError extends Error {
 
 export interface User {
   id: string;
-  govSub: string;
+  /** Identificador do gov.br (ou do personagem de demonstração). Contas reais não têm. */
+  govSub: string | null;
   displayName: string;
   role: Role;
   pointId: string | null;
@@ -87,7 +88,7 @@ function mapReport(row: ReportRow): Report {
 
 interface UserRow {
   id: string;
-  gov_sub: string;
+  gov_sub: string | null;
   display_name: string;
   role: Role;
   point_id: string | null;
@@ -214,6 +215,10 @@ async function confirmExisting(tx: Queryable, duplicate: ReportRow, reporterId: 
   };
 }
 
+// Procurar registro no mesmo ponto e criar são um passo só: uma criação por vez.
+// O volume de registros é pequeno, e uma trava geral cobre o raio sem contas de grade.
+const REPORT_LOCK = "registro-de-entulho";
+
 /**
  * Se já existe registro aberto no ponto, confirma e devolve o resultado; senão
  * devolve null e não grava nada. Serve para decidir ANTES de guardar a foto.
@@ -221,6 +226,7 @@ async function confirmExisting(tx: Queryable, duplicate: ReportRow, reporterId: 
 export async function confirmIfDuplicate(reporterId: string, point: LatLng): Promise<CreateReportResult | null> {
   const db = await getDb();
   return db.transaction(async (tx) => {
+    await lockUntilCommit(tx, REPORT_LOCK);
     const duplicate = await findOpenDuplicate(tx, point);
     return duplicate ? confirmExisting(tx, duplicate, reporterId) : null;
   });
@@ -234,6 +240,7 @@ export async function confirmIfDuplicate(reporterId: string, point: LatLng): Pro
 export async function createReport(input: NewReport): Promise<CreateReportResult> {
   const db = await getDb();
   return db.transaction(async (tx) => {
+    await lockUntilCommit(tx, REPORT_LOCK);
     const duplicate = await findOpenDuplicate(tx, input);
     if (duplicate) return confirmExisting(tx, duplicate, input.reporterId);
 

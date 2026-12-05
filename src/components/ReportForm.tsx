@@ -11,7 +11,7 @@ const FIELDS = ["lat", "lng", "note"];
  * aparelho em vez de perder o trabalho da pessoa: a fila reenvia sozinha
  * quando a conexão voltar.
  */
-export function ReportForm({ children }: { children: ReactNode }) {
+export function ReportForm({ ownerId, children }: { ownerId: string; children: ReactNode }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "saved">("idle");
@@ -45,7 +45,7 @@ export function ReportForm({ children }: { children: ReactNode }) {
         if (typeof value === "string" && value !== "") fields[name] = value;
       }
       try {
-        await enqueue(fields, photo as File);
+        await enqueue(ownerId, fields, photo as File);
         return true;
       } catch {
         return false;

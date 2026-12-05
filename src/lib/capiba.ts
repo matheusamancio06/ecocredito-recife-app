@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { DEMO_MODE, getDb } from "./db";
+import { getDb } from "./db";
 import { ECOCOINS_PER_CAPIBA, MAX_CAPIBAS_PER_EXCHANGE } from "./domain";
 import { DomainError } from "./repo";
 
@@ -8,13 +8,13 @@ import { DomainError } from "./repo";
  *
  * A Capiba é a moeda social digital da Prefeitura do Recife e vive dentro do app
  * Conecta Recife: quem a emite é a Prefeitura, não este sistema. Por isso o
- * crédito passa por um `CapibaGateway`. Hoje existe só o simulado (modo
- * demonstração); o real depende de acordo e de uma API da Prefeitura, que este
- * protótipo não tem. Trocar o gateway não mexe no resto.
+ * crédito passa por um `CapibaGateway`. Hoje existe só o simulado; o real depende
+ * de acordo e de uma API da Prefeitura, que este projeto não tem. Trocar o gateway
+ * não mexe no resto.
  */
 
 export interface CapibaGateway {
-  /** Verdadeiro quando NÃO credita Capiba de verdade (demonstração). */
+  /** Verdadeiro quando NÃO credita Capiba de verdade (simulação). */
   readonly simulated: boolean;
   /** Credita as Capibas na carteira da pessoa. Lança erro se não conseguir. */
   credit(input: { exchangeId: string; capibas: number }): Promise<{ protocol: string }>;
@@ -27,9 +27,13 @@ export const simulatedGateway: CapibaGateway = {
   },
 };
 
-/** O gateway do ambiente, ou null quando a troca não está disponível. */
-export function defaultGateway(): CapibaGateway | null {
-  return DEMO_MODE ? simulatedGateway : null;
+/**
+ * O gateway do ambiente, ou null quando a troca está desligada (CAPIBA_SIMULADA=0).
+ * Independe do modo demonstração: com contas reais a troca continua sendo uma
+ * simulação, avisada na tela e confirmada pela pessoa antes de debitar.
+ */
+export function defaultGateway(env: Record<string, string | undefined> = process.env): CapibaGateway | null {
+  return env.CAPIBA_SIMULADA === "0" ? null : simulatedGateway;
 }
 
 export type CapibaStatus = "PENDENTE" | "CREDITADA" | "FALHOU";

@@ -165,4 +165,17 @@ ALTER TABLE credit_ledger ADD COLUMN IF NOT EXISTS capiba_exchange_id text REFER
 CREATE UNIQUE INDEX IF NOT EXISTS credit_ledger_capiba_debit_idx
   ON credit_ledger (capiba_exchange_id) WHERE reason = 'TROCA_CAPIBA';
 
+-- ===== Migração 3 =====
+-- Contas reais: entrada por e-mail e senha ou pelo Google. gov_sub e cpf_hash passam
+-- a ser opcionais, porque só o gov.br (e os personagens de demonstração) trazem CPF.
+ALTER TABLE users ALTER COLUMN gov_sub DROP NOT NULL;
+ALTER TABLE users ALTER COLUMN cpf_hash DROP NOT NULL;
+-- E-mail sempre gravado em minúsculas. A senha é guardada só como hash (scrypt).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS google_sub text;
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (email) WHERE email IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS users_google_sub_idx ON users (google_sub) WHERE google_sub IS NOT NULL;
+
 COMMIT;

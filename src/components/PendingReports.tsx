@@ -9,14 +9,14 @@ function describe(item: PendingReport): string {
 }
 
 /** Registros guardados no aparelho, ainda não enviados. */
-export function PendingReports() {
+export function PendingReports({ ownerId }: { ownerId: string }) {
   const [items, setItems] = useState<PendingReport[]>([]);
 
   // A fila vive no IndexedDB (fora do React): aqui só acompanhamos as mudanças.
   useEffect(() => {
     let alive = true;
     const refresh = () => {
-      listPending().then(
+      listPending(ownerId).then(
         (next) => alive && setItems(next),
         () => alive && setItems([]),
       );
@@ -27,7 +27,7 @@ export function PendingReports() {
       alive = false;
       window.removeEventListener(QUEUE_CHANGED_EVENT, refresh);
     };
-  }, []);
+  }, [ownerId]);
 
   if (items.length === 0) return null;
 

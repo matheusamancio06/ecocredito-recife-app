@@ -24,6 +24,14 @@ export async function requireUser(...roles: Role[]): Promise<User> {
 }
 
 /**
+ * Conta real (sem identidade de demonstração) que ainda não aceitou o aviso vigente.
+ * Quem entra pelo Google não pode pular o aceite digitando o endereço de outra tela.
+ */
+export async function mustAcceptNotice(user: User): Promise<boolean> {
+  return user.govSub === null && (await needsConsent(user.id));
+}
+
+/**
  * Telas em que o cidadão envia dados pessoais (foto, localização) exigem o
  * aceite do aviso de privacidade na versão vigente.
  */

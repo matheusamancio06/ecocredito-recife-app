@@ -51,7 +51,7 @@ export default async function HomePage(props: PageProps<"/">) {
             href="/login"
             className="inline-flex min-h-12 items-center rounded-xl bg-brand px-6 text-base font-bold text-ink hover:brightness-95"
           >
-            Entrar com gov.br
+            Entrar ou criar conta
           </Link>
         )}
       </div>

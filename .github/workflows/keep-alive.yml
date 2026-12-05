@@ -13,4 +13,4 @@ jobs:
     steps:
       - name: Consulta /api/saude
         run: |
-          curl --fail --silent --show-error --max-time 60 https://ecocredito-recife.vercel.app/api/saude
+          curl --fail --silent --show-error --max-time 60 https://ecocredito-recife-app.vercel.app/api/saude

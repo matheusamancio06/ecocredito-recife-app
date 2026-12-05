@@ -41,8 +41,12 @@ erDiagram
     }
     USERS {
         text id PK
-        text gov_sub UK "identificador do login gov.br"
-        text cpf_hash "CPF nunca é guardado em claro"
+        text email UK "em minúsculas"
+        boolean email_verified "confirmado pelo Google"
+        text password_hash "scrypt; nunca a senha"
+        text google_sub UK "identificador da conta Google"
+        text gov_sub UK "opcional: gov.br ou demonstração"
+        text cpf_hash "opcional: só com gov.br"
         text display_name
         text role "CIDADAO, OPERADOR, GESTOR"
         text point_id FK
@@ -137,8 +141,12 @@ erDiagram
 | **`credit_ledger.delivery_id` único** | Uma entrega gera no máximo um crédito, mesmo se a tela enviar duas vezes. |
 | **Índice único parcial `credit_ledger_capiba_debit_idx`** | Cada troca por Moeda Capiba debita uma vez só (`reason = 'TROCA_CAPIBA'`). |
 | **`capiba_exchanges.status`** | Troca em duas etapas (PENDENTE → CREDITADA ou FALHOU). Se o crédito da Capiba falhar, o débito é estornado. |
-| **`users.cpf_hash` em vez do CPF** | LGPD: o CPF não é guardado; só um hash com pimenta, para reconhecer a mesma pessoa. |
+| **`users.password_hash` em vez da senha** | Só o resumo `scrypt` com sal aleatório é guardado; não dá para recuperar a senha. |
+| **`users.email` e `google_sub` com índice único parcial** | Uma conta por e-mail e por conta Google; contas encerradas deixam os campos vazios e liberam o e-mail. |
+| **`users.email_verified`** | Perfis de gestão e operador exigem e-mail confirmado. |
+| **`users.cpf_hash` em vez do CPF** | Só com gov.br: o CPF nunca é guardado, apenas um hash com pimenta. As contas reais não pedem CPF. |
 | **`users.deleted_at` e `consent_at`** | Exclusão de conta e registro do aceite do aviso de privacidade. |
+| **Travas consultivas (`pg_advisory_xact_lock`)** | Regras do tipo "conferir e depois gravar" (limite de tentativas, teto diário de EcoCoins, um código QR válido por pessoa, um registro por ponto) passam um pedido de cada vez. Sem a trava, pedidos simultâneos passavam todos. |
 | **`CHECK` nas colunas de estado** | O banco recusa valor fora da lista (`status`, `role`, `kind`, `unit`), mesmo se o código errar. |
 | **`reports.recurrence_of`** | Auto-relacionamento: liga um novo registro ao anterior no mesmo local (reincidência). |
 | **`collection_points.accepts text[]`** | Lista curta e fixa de materiais por ponto; evita uma tabela de ligação sem consulta que a justifique. |

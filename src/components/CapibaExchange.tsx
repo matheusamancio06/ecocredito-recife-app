@@ -36,33 +36,51 @@ export function CapibaExchange({
         <p className="mt-3 rounded-xl bg-canvas p-3 text-sm text-ink-muted">
           A troca depende da integração com o Conecta Recife e ainda não está ativa neste ambiente.
         </p>
-      ) : max < 1 ? (
-        <p className="mt-3 rounded-xl bg-canvas p-3 text-sm text-ink-muted">
-          Junte pelo menos {formatNumber(ECOCOINS_PER_CAPIBA)} EcoCoins reciclando para fazer a primeira troca. Faltam{" "}
-          {formatNumber(ECOCOINS_PER_CAPIBA - balance)}.
-        </p>
       ) : (
+        // O formulário continua montado mesmo sem saldo: se ele saísse da tela logo depois
+        // de uma troca, a confirmação com o protocolo sumiria junto.
         <ActionForm action={exchangeCapibaAction} className="mt-3 space-y-3">
-          <Field label="Quantas Capibas?" hint={`Você pode trocar até ${max} agora.`}>
-            <input
-              name="capibas"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={max}
-              step={1}
-              defaultValue={1}
-              required
-              className={inputClass}
-            />
-          </Field>
-          <SubmitButton className="w-full" pendingText="Trocando…">
-            Trocar por Capibas
-          </SubmitButton>
-          <p className="text-xs text-ink-muted">
-            Protótipo: a troca é simulada. No ambiente real, as Capibas seriam creditadas na sua carteira do Conecta
-            Recife, o que depende de acordo com a Prefeitura.
-          </p>
+          {max < 1 ? (
+            <p className="rounded-xl bg-canvas p-3 text-sm text-ink-muted">
+              Junte pelo menos {formatNumber(ECOCOINS_PER_CAPIBA)} EcoCoins reciclando para fazer uma troca. Faltam{" "}
+              {formatNumber(ECOCOINS_PER_CAPIBA - balance)}.
+            </p>
+          ) : (
+            <>
+              <Field label="Quantas Capibas?" hint={`Você pode trocar até ${max} agora.`}>
+                <input
+                  name="capibas"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={max}
+                  step={1}
+                  defaultValue={1}
+                  required
+                  className={inputClass}
+                />
+              </Field>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-canvas p-3">
+                <input
+                  type="checkbox"
+                  name="ciente"
+                  value="1"
+                  required
+                  className="mt-0.5 size-5 shrink-0 accent-[var(--color-brand-strong)]"
+                />
+                <span className="text-sm">
+                  Sei que é uma <strong>simulação</strong>: os EcoCoins saem do meu saldo e{" "}
+                  <strong>nenhuma Capiba de verdade é entregue</strong>.
+                </span>
+              </label>
+              <SubmitButton className="w-full" pendingText="Trocando…">
+                Simular troca por Capibas
+              </SubmitButton>
+              <p className="text-xs text-ink-muted">
+                Creditar Capiba de verdade na carteira do Conecta Recife depende de acordo com a Prefeitura.
+              </p>
+            </>
+          )}
         </ActionForm>
       )}
 

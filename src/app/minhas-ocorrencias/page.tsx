@@ -26,7 +26,7 @@ export default async function MyReportsPage() {
         }
       />
 
-      <PendingReports />
+      <PendingReports ownerId={user.id} />
 
       {reports.length === 0 ? (
         <p className="rounded-2xl border border-line bg-white p-6 text-center text-ink-muted">

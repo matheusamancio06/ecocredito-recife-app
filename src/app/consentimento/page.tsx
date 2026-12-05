@@ -6,13 +6,9 @@ import { ActionForm, SubmitButton } from "@/components/ActionForm";
 import { Card, PageTitle } from "@/components/ui";
 import { needsConsent } from "@/lib/account";
 import { HOME_BY_ROLE, requireUser } from "@/lib/auth";
+import { safeDestination } from "@/lib/redirects";
 
 export const metadata: Metadata = { title: "Aviso de privacidade" };
-
-// Só aceitamos voltar para dentro do próprio app.
-function safeDestination(value: string | undefined, fallback: string): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : fallback;
-}
 
 export default async function ConsentPage(props: PageProps<"/consentimento">) {
   const user = await requireUser();
@@ -33,8 +29,8 @@ export default async function ConsentPage(props: PageProps<"/consentimento">) {
       <Card>
         <ul className="space-y-3 text-base">
           <li>
-            <strong>Do gov.br</strong> chegam só o seu nome e o CPF verificado. O CPF não é guardado — fica apenas um
-            código derivado dele, que não permite recuperar o número.
+            <strong>Da sua conta</strong> ficam o seu nome e o seu e-mail. A senha, quando você usa uma, é guardada só
+            como um resumo criptográfico. O app não pede CPF.
           </li>
           <li>
             <strong>Do registro de entulho</strong> ficam a foto, o ponto que você marcar no mapa e o que você
@@ -55,7 +51,7 @@ export default async function ConsentPage(props: PageProps<"/consentimento">) {
           <Link href="/privacidade" className="font-semibold text-brand-strong underline">
             aviso de privacidade
           </Link>
-          . Este é um protótipo acadêmico: não envie dados reais sensíveis.
+          . Este é um projeto acadêmico, sem vínculo oficial com a Prefeitura do Recife.
         </p>
 
         <ActionForm action={acceptConsentAction} className="mt-5">

@@ -14,20 +14,30 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+// Lido a cada pedido, para o contato poder ser configurado na hospedagem sem mexer no código.
+export const dynamic = "force-dynamic";
+
 export default function PrivacyPage() {
+  const contact = process.env.CONTATO_PRIVACIDADE?.trim();
   return (
     <div className="mx-auto max-w-3xl">
       <PageTitle
         title="Aviso de privacidade"
-        subtitle={`Versão ${CONSENT_VERSION}. Protótipo acadêmico, sem vínculo oficial com a Prefeitura do Recife.`}
+        subtitle={`Versão ${CONSENT_VERSION}. Projeto acadêmico, sem vínculo oficial com a Prefeitura do Recife.`}
       />
 
       <Card>
         <Section title="O que é coletado">
           <p>
-            Ao entrar, o sistema recebe do gov.br apenas o seu nome e o seu CPF já verificados. O CPF não é guardado:
-            o que fica salvo é um código derivado dele, que serve para reconhecer você no próximo acesso e não permite
-            recuperar o número.
+            Para ter uma conta, ficam guardados o seu nome e o seu e-mail. Se você usar senha, ela é guardada só como um
+            resumo criptográfico, que não permite recuperar o que você digitou. Se entrar com o Google, o app recebe o
+            seu nome, o seu e-mail confirmado e um identificador da conta; não recebe a sua senha do Google. O app não
+            pede CPF.
+          </p>
+          <p>
+            Para proteger as contas, o app registra as sessões abertas (com o tipo de navegador) e, por pouco tempo, um
+            resumo do e-mail e do endereço de rede usado nas tentativas de entrada, para barrar quem tenta adivinhar
+            senhas.
           </p>
           <p>
             Ao registrar um entulho, ficam guardados: a foto, o ponto marcado no mapa, o ponto de referência ou a
@@ -58,6 +68,24 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="Moeda Capiba">
+          <p>
+            A troca de EcoCoins por Moeda Capiba é uma <strong>simulação</strong>. Os EcoCoins saem do saldo, e nenhuma
+            Capiba de verdade é entregue. Nenhum dado seu é enviado à Prefeitura nem ao Conecta Recife.
+          </p>
+          <p>
+            Os EcoCoins não são dinheiro, não têm valor de troca fora deste projeto e podem ser zerados se o projeto
+            acadêmico for encerrado.
+          </p>
+        </Section>
+
+        <Section title="Onde ficam os dados">
+          <p>
+            O site é hospedado na Vercel e o banco de dados no Supabase, que guardam as informações em nome do projeto.
+            O mapa é carregado do OpenStreetMap, que recebe o endereço de rede do seu aparelho.
+          </p>
+        </Section>
+
         <Section title="Com quem é compartilhado">
           <p>
             Com a gestão de coleta, que precisa do ponto e da foto para remover o entulho, e com o operador do ponto de
@@ -82,7 +110,7 @@ export default function PrivacyPage() {
             .
           </p>
           <p>
-            Ao encerrar a conta, o vínculo com você é removido: nome, identificador do gov.br e código do CPF são
+            Ao encerrar a conta, o vínculo com você é removido: nome, e-mail, senha e ligação com o Google são
             apagados. Os registros de entulho permanecem sem dono identificado, porque registram um problema em via
             pública e embasam o serviço de coleta — a base legal deles é a execução de política pública, não o seu
             consentimento (LGPD, art. 7º, III, e art. 16, I).
@@ -91,9 +119,17 @@ export default function PrivacyPage() {
 
         <Section title="Quem responde">
           <p>
-            Em um sistema oficial, este espaço traria o órgão responsável (controlador) e o contato do Encarregado de
-            Dados (DPO) da Prefeitura, além do Relatório de Impacto à Proteção de Dados (RIPD) do serviço. Como este é
-            um protótipo acadêmico, esses papéis ainda não existem e nenhum dado real deve ser enviado aqui.
+            A equipe do projeto acadêmico (ADS, Uninassau) responde por estes dados. Não é um serviço da Prefeitura: um
+            uso oficial exigiria definir o órgão responsável, o Encarregado de Dados e o relatório de impacto.
+          </p>
+          <p>
+            {contact ? (
+              <>
+                Dúvidas ou pedidos sobre os seus dados: <strong className="break-all">{contact}</strong>.
+              </>
+            ) : (
+              "O contato para pedidos sobre os dados ainda não foi publicado neste ambiente."
+            )}
           </p>
         </Section>
       </Card>

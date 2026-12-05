@@ -2,7 +2,6 @@ import crypto from "node:crypto";
 import { getDb } from "./db";
 import { CONSENT_VERSION } from "./domain";
 import { DomainError } from "./repo";
-import { revokeAllSessions } from "./session";
 
 /**
  * Registra o aceite do aviso de privacidade. A versão fica gravada: se o texto
@@ -28,7 +27,9 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
   const query = async (sql: string) => (await db.query<Record<string, unknown>>(sql, [userId])).rows;
 
   const [user] = await query(
-    `SELECT id, display_name, role, created_at, consent_at, consent_version FROM users WHERE id = $1`,
+    `SELECT id, display_name, email, email_verified, password_hash IS NOT NULL AS tem_senha,
+            google_sub IS NOT NULL AS entra_com_google, role, created_at, consent_at, consent_version
+     FROM users WHERE id = $1`,
   );
   const [reports, confirmations, deliveries, ledger, capibaExchanges] = await Promise.all([
     query(`SELECT code, status, lat, lng, neighborhood, note, created_at, closed_at, closing_note
@@ -46,7 +47,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
   return {
     geradoEm: new Date().toISOString(),
     observacao:
-      "O CPF não é guardado: o sistema só conserva um código derivado dele, que não permite recuperar o número.",
+      "A senha não aparece aqui nem é guardada: o sistema conserva só um resumo criptográfico dela. O CPF não é pedido nas contas por e-mail ou Google.",
     usuario: user ?? null,
     registrosDeEntulho: reports,
     confirmacoes: confirmations,
@@ -67,8 +68,9 @@ export interface DeletionSummary {
  * Os registros de entulho continuam: são o registro de um problema em via
  * pública, usado para planejar a coleta e prestar contas, e a base legal deles é
  * o serviço público, não o consentimento (LGPD, art. 7º, III e art. 16, I). O que
- * some é o vínculo com a pessoa: nome, identificador do gov.br, código do CPF e
- * códigos de EcoCoins. O saldo é encerrado junto.
+ * some é o vínculo com a pessoa: nome, e-mail, senha, identificadores do Google e do
+ * gov.br, código do CPF e códigos de EcoCoins. O saldo é encerrado junto, e o
+ * e-mail fica livre para um novo cadastro.
  */
 export async function deleteAccount(userId: string): Promise<DeletionSummary> {
   const db = await getDb();
@@ -87,9 +89,11 @@ export async function deleteAccount(userId: string): Promise<DeletionSummary> {
     );
 
     await tx.query(`DELETE FROM qr_tokens WHERE user_id = $1`, [userId]);
+    await tx.query(`DELETE FROM sessions WHERE user_id = $1`, [userId]);
     await tx.query(
       `UPDATE users
        SET display_name = 'Conta encerrada', gov_sub = $2, cpf_hash = $3,
+           email = NULL, email_verified = false, password_hash = NULL, google_sub = NULL,
            role = 'CIDADAO', point_id = NULL, deleted_at = now()
        WHERE id = $1`,
       [userId, `removido:${crypto.randomUUID()}`, crypto.randomUUID()],
@@ -97,6 +101,5 @@ export async function deleteAccount(userId: string): Promise<DeletionSummary> {
     return { reportsKept: counts[0].reports, balanceLost: counts[0].balance };
   });
 
-  await revokeAllSessions(userId);
   return summary;
 }
