@@ -1,28 +1,33 @@
-# Revisão de usabilidade
+# Revisão de usabilidade — EcoCrédito Recife
 
-Olhando as telas no celular.
+**Data da avaliação:** 05/12/2026
+**Aparelho:** iPhone 12
+**Navegador:** Google Chrome
 
-## 1. Minha conta — contraste fraco
+## 1. Minha conta — Informações pessoais
+
 - **Tela:** Minha conta (`/minha-conta`)
-- **O que vi:** Texto secundário muito claro, custa a ler.
-- **Sugestão:** Deixar o texto mais escuro.
+- **O que foi observado:** A tela apresenta poucas informações sobre o usuário.
+- **Sugestão:** Permitir adicionar e visualizar mais informações pessoais de cada usuário.
+- **Gravidade:** Leve.
 
-## 2. Minha conta — falta info e adicionar dados
-- **Tela:** Minha conta (`/minha-conta`)
-- **O que vi:** Quase não mostra coisa da conta e não dá pra adicionar/completar info ali.
-- **Sugestão:** Mostrar mais info na conta e deixar adicionar dados básicos.
+## 2. Entrar — Acesso por perfil
 
-## 3. Minha conta — só nome e código do CPF
-- **Tela:** Minha conta (`/minha-conta`)
-- **O que vi:** Só aparece o nome e fala que o sistema guarda uma hash/código do CPF.
-- **Sugestão:** Completar mais os dados da conta sem tirar o aviso do código do CPF.
+- **Tela:** Entrar
+- **O que foi observado:** Falta uma opção de acesso específica para operadores e pontos de coleta.
+- **Sugestão:** Disponibilizar opções de acesso para operadores e pontos de coleta.
+- **Gravidade:** Média.
 
-## 4. Minha conta — baixar dados só em JSON
-- **Tela:** Minha conta (`/minha-conta`)
-- **O que vi:** Baixar dados só sai em JSON, ruim de abrir no dia a dia.
-- **Sugestão:** Deixar baixar em PDF ou DOCX também, além de JSON.
+## 3. Meus registros — Remoção de registros
 
-## 5. Gestão de coleta — baixa de entulho
-- **Tela:** Gestão de coleta (`/gestor`)
-- **O que vi:** Na baixa do entulho, fica faltando exigir junto observação e foto do local depois.
-- **Sugestão:** Exigir obrigatoriamente observação e foto do local depois pra dar baixa.
+- **Tela:** Meus registros
+- **O que foi observado:** Não há opção para remover registros realizados pelo usuário.
+- **Sugestão:** Permitir que o usuário remova seus próprios registros.
+- **Gravidade:** Média.
+
+## 4. Onde descartar e entregar — Visualização dos pontos
+
+- **Tela:** Onde descartar e entregar
+- **O que foi observado:** A visualização dos pontos no mapa poderia oferecer mais recursos de aproximação e informações visuais.
+- **Sugestão:** Permitir ampliar o mapa e abrir imagens dos pontos de coleta para obter informações visuais mais detalhadas sobre pontos de coleta, cooperativas e ecoestaçoes.
+- **Gravidade:** Média.
