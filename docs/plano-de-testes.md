@@ -14,22 +14,22 @@
 
 | Nº | Caso | Passos | Resultado esperado | Resultado obtido | OK? | Issue |
 |----|------|--------|--------------------|------------------|-----|-------|
-| 1 | Criar conta com e-mail e senha | Em Criar conta, preencher e-mail novo e senha forte | Cai na área do cidadão, com saldo zero | não testado: só tenho um e-mail, o de operador, e não criei uma conta extra de cidadão | | |
-| 2 | Criar conta com e-mail já usado | Repetir o cadastro com o mesmo e-mail | O app recusa | não testado: depende do caso 1 (conta de cidadão) | | |
-| 3 | Senha curta ou fraca | Criar conta com a senha `1234567890` | O app recusa e explica | não testado: depende da tela de Criar conta com um e-mail extra | | |
-| 4 | Entrar com senha errada | Entrar com e-mail válido e senha errada | Mensagem genérica, sem dizer se o e-mail existe | não testado: não tenho conta com e-mail e senha | | |
+| 1 | Criar conta com e-mail e senha | Em Criar conta, preencher e-mail novo e senha forte | Cai na área do cidadão, com saldo zero | Rômulo executou. Criei a conta com cesarromulo35+cidadao@gmail.com e caí em Meus registros (área do cidadão), com o menu Registrar entulho, Meus registros e Reciclar. Em Reciclar, o saldo mostrou 0 EcoCoins. | ✅ | |
+| 2 | Criar conta com e-mail já usado | Repetir o cadastro com o mesmo e-mail | O app recusa | Rômulo executou. Repeti o cadastro com cesarromulo35+cidadao@gmail.com e o app recusou, com a mensagem "Já existe uma conta com este e-mail. Entre com ele ou use o botão do Google." Nenhuma conta nova foi criada. | ✅ | |
+| 3 | Senha curta ou fraca | Criar conta com a senha `1234567890` | O app recusa e explica | Rômulo executou. Usei cesarromulo35+senhafraca@gmail.com com a senha 1234567890 (10 caracteres, com o aviso de privacidade marcado). O app recusou e mostrou "Essa senha é fácil de adivinhar. Escolha outra." | ✅ | |
+|| 4 | Entrar com senha errada | Entrar com e-mail válido e senha errada | Mensagem genérica, sem dizer se o e-mail existe | Rômulo executou. Com cesarromulo35+cidadao@gmail.com (existe) e senha errada, o app mostrou "E-mail ou senha incorretos." Com cesarromulo35+naoexiste@gmail.com (não existe), mostrou a mesma mensagem. | ✅ | |
 | 5 | Entrar com Google como cidadão | Botão Entrar com Google, com conta de cidadão (Cauã) | Aviso de privacidade; saldo zero e extrato vazio | não testado: precisa da conta Google do Cauã | | |
 | 6 | Entrar com Google como operador | Entrar com Google com o e-mail de operador (Rômulo) | Cai em Atendimento | Entrei com o Google como Rômulo (Operador) e caí em Atendimento, ponto Cooperativa · São José. | ✅ | |
 | 7 | Gestão entra com Google | Matheus entra com Google | Cai em Registros de entulho | não testado: só o Matheus tem a conta de gestão | | |
-| 8 | Cidadão abre /gestor | Logado como cidadão, abrir `/gestor` pela barra de endereço | Vai para acesso negado | não testado: não tenho conta de cidadão | | |
+| 8 | Cidadão abre /gestor | Logado como cidadão, abrir `/gestor` pela barra de endereço | Vai para acesso negado | Rômulo executou, logado com cesarromulo35+cidadao@gmail.com. Ao abrir /gestor, o app me levou para uma página de acesso restrito, com o título "Acesso restrito" e o texto "O seu perfil não tem permissão para abrir esta página." | ✅ | |
 | 9 | Esqueci a senha (conta Google) | Criar senha em Minha conta; sair; entrar pelo Google; abrir Minha conta; tentar criar senha nova sem a atual; repetir após 10 min | Permite criar senha nova sem a atual por 10 min; depois a atual volta a ser pedida | não testado: não houve tempo para o caso, que exige esperar 10 min | | |
 
 ## Registro de entulho
 
 | Nº | Caso | Passos | Resultado esperado | Resultado obtido | OK? | Issue |
 |----|------|--------|--------------------|------------------|-----|-------|
-| 10 | Registrar com foto e ponto no mapa | Cidadão registra entulho com foto e ponto marcado | Aparece como Aberto em Meus registros | não testado: não tenho conta de cidadão | | |
-| 11 | Registrar sem foto ou sem ponto | Tentar sem foto; tentar sem marcar o ponto | O app recusa | não testado: não tenho conta de cidadão | | |
+| 10 | Registrar com foto e ponto no mapa | Cidadão registra entulho com foto e ponto marcado | Aparece como Aberto em Meus registros | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Registrei com uma foto e um ponto no mapa, com [TESTE] nas observações. Em Meus registros apareceu o registro "Macaxeira", 06/12/2026 14:55, protocolo OC-2026-000002, com a situação Aberto. | ✅ | |
+| 11 | Registrar sem foto ou sem ponto | Tentar sem foto; tentar sem marcar o ponto | O app recusa | Rômulo executou. Sem foto: o envio foi bloqueado pelo Chrome com o aviso "Selecione um arquivo." (campo obrigatório do formulário). Sem ponto: o app mostrou "Marque no mapa onde está o entulho." Nenhum registro foi criado nas duas tentativas. | ✅ | |
 | 12 | Segundo registro a menos de 30 m | Outra conta registra a menos de 30 m do mesmo ponto | Vira confirmação, não um registro novo | não testado: precisa de duas contas de cidadão | | |
 | 13 | Baixa como removido, com foto | Gestão dá baixa como removido, com foto | O cidadão vê antes e depois | não testado: só o Matheus tem a conta de gestão | | |
 | 14 | Baixa "Não procedente" sem motivo | Com foto; sem foto; só com espaços no campo (captura de tela de cada) | O app recusa e pede o motivo | não testado: só o Matheus tem a conta de gestão | | |
