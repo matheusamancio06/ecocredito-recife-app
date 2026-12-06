@@ -51,8 +51,7 @@
 |----|------|--------|--------------------|------------------|-----|-------|
 | 22 | Baixar meus dados | Em Minha conta, baixar os dados e abrir o arquivo | Traz o e-mail e não traz senha | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Baixei o arquivo meus-dados-ecocredito-2026-12-06.json e abri. Ele traz o e-mail e os dados da conta (registro OC-2026-000002, duas entregas de vidro, lançamentos +90, +30 e −100, troca SIM-6E12CFC5). Não traz a senha: só aparece "tem_senha": true, e uma observação diz que o sistema guarda apenas um resumo criptográfico. | ✅ | |
 | 23 | Trocar a senha | Em Minha conta, trocar a senha | Exige a senha atual | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Com Senha atual vazia, o Chrome barrou o envio com "Preencha este campo." Com a senha atual errada, o app recusou com "A senha atual não confere." Com a senha atual correta, o app mostrou "Senha salva. Os outros aparelhos foram desconectados." | ✅ | |
-| 24 | Encerrar a conta | Com conta descartável, encerrar; criar de novo com o mesmo e-mail | Conta nova, zerada | não testado: não tenho conta descartável | | |
-
+| 24 | Encerrar a conta | Com conta descartável, encerrar; criar de novo com o mesmo e-mail | Conta nova, zerada | Rômulo executou, com uma conta descartável criada para o teste. Ao encerrar, o app mostrou "Sua conta foi encerrada e seus dados pessoais foram apagados. Obrigado por ter contribuído." Criei a conta de novo com o mesmo e-mail e ela abriu com saldo 0 e sem registros. A conta descartável não tinha saldo nem registros antes de encerrar, então este teste mostra que o e-mail pode ser reaproveitado, mas não prova a remoção de dados. | ✅ | |
 ## Testes de API (opcional)
 
 | Endereço | Esperado | Obtido |
