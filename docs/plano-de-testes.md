@@ -1,6 +1,6 @@
 # Plano de testes: EcoCrédito Recife (contas reais)
 
-- **Data:** 04/12/2026
+- **Data:** 04/12/2026 (caso 6 e testes de API) e 06/12/2026 (demais casos)
 - **Site:** https://ecocredito-recife-app.vercel.app
 - **Computador:** Chrome 157.0.8103.79 (64 bits) no Windows
 - **Celular:** iPhone 15, Chrome para iOS
@@ -17,7 +17,7 @@
 | 1 | Criar conta com e-mail e senha | Em Criar conta, preencher e-mail novo e senha forte | Cai na área do cidadão, com saldo zero | Rômulo executou. Criei a conta com cesarromulo35+cidadao@gmail.com e caí em Meus registros (área do cidadão), com o menu Registrar entulho, Meus registros e Reciclar. Em Reciclar, o saldo mostrou 0 EcoCoins. | ✅ | |
 | 2 | Criar conta com e-mail já usado | Repetir o cadastro com o mesmo e-mail | O app recusa | Rômulo executou. Repeti o cadastro com cesarromulo35+cidadao@gmail.com e o app recusou, com a mensagem "Já existe uma conta com este e-mail. Entre com ele ou use o botão do Google." Nenhuma conta nova foi criada. | ✅ | |
 | 3 | Senha curta ou fraca | Criar conta com a senha `1234567890` | O app recusa e explica | Rômulo executou. Usei cesarromulo35+senhafraca@gmail.com com a senha 1234567890 (10 caracteres, com o aviso de privacidade marcado). O app recusou e mostrou "Essa senha é fácil de adivinhar. Escolha outra." | ✅ | |
-|| 4 | Entrar com senha errada | Entrar com e-mail válido e senha errada | Mensagem genérica, sem dizer se o e-mail existe | Rômulo executou. Com cesarromulo35+cidadao@gmail.com (existe) e senha errada, o app mostrou "E-mail ou senha incorretos." Com cesarromulo35+naoexiste@gmail.com (não existe), mostrou a mesma mensagem. | ✅ | |
+| 4 | Entrar com senha errada | Entrar com e-mail válido e senha errada | Mensagem genérica, sem dizer se o e-mail existe | Rômulo executou. Com cesarromulo35+cidadao@gmail.com (existe) e senha errada, o app mostrou "E-mail ou senha incorretos." Com cesarromulo35+naoexiste@gmail.com (não existe), mostrou a mesma mensagem. | ✅ | |
 | 5 | Entrar com Google como cidadão | Botão Entrar com Google, com conta de cidadão (Cauã) | Aviso de privacidade; saldo zero e extrato vazio | não testado: precisa da conta Google do Cauã | | |
 | 6 | Entrar com Google como operador | Entrar com Google com o e-mail de operador (Rômulo) | Cai em Atendimento | Entrei com o Google como Rômulo (Operador) e caí em Atendimento, ponto Cooperativa · São José. | ✅ | |
 | 7 | Gestão entra com Google | Matheus entra com Google | Cai em Registros de entulho | não testado: só o Matheus tem a conta de gestão | | |
@@ -45,6 +45,7 @@
 | 19 | Óleo ou eletrônico na cooperativa | Operador da cooperativa tenta registrar óleo ou eletrônico | O app recusa (ponto só recebe recicláveis) | Rômulo executou como operador no ponto Cooperativa · São José, que mostra "Recebe: Recicláveis (papel, plástico, metal, vidro)". A lista de materiais traz só Alumínio, Plástico / PET, Vidro e Papelão; Óleo de cozinha e Eletrônicos não aparecem como opção. O app não deixa nem tentar registrar esses materiais. | ✅ | |
 | 20 | Troca por Capiba | Marcar "Sei que é uma simulação" e trocar | Saldo cai 100; extrato mostra −100 e protocolo SIM-…; Suas Capibas sobe 1 | Rômulo executou, com a conta de cidadão no iPhone, com saldo de 120 EcoCoins. O app mostrou "Troca simulada: 1 Capiba por 100 EcoCoins (protocolo SIM-6E12CFC5). Nenhuma Capiba de verdade foi creditada." Em Minhas trocas apareceu "1 Capiba · −100 EcoCoins, Creditada · simulada, 06/12/2026, 15:36". Suas Capibas passou a mostrar 1 e o saldo ficou em 20 EcoCoins. | ✅ | |
 | 21 | Trocar mais do que o saldo | Tentar trocar acima do saldo | O app não permite | Rômulo executou, com a conta de cidadão no iPhone, com saldo de 20 EcoCoins. Em Trocar por Moeda Capiba, o app mostrou "Junte pelo menos 100 EcoCoins reciclando para fazer uma troca. Faltam 80." | ✅ | |
+
 ## Conta e privacidade
 
 | Nº | Caso | Passos | Resultado esperado | Resultado obtido | OK? | Issue |
@@ -52,6 +53,7 @@
 | 22 | Baixar meus dados | Em Minha conta, baixar os dados e abrir o arquivo | Traz o e-mail e não traz senha | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Baixei o arquivo meus-dados-ecocredito-2026-12-06.json e abri. Ele traz o e-mail e os dados da conta (registro OC-2026-000002, duas entregas de vidro, lançamentos +90, +30 e −100, troca SIM-6E12CFC5). Não traz a senha: só aparece "tem_senha": true, e uma observação diz que o sistema guarda apenas um resumo criptográfico. | ✅ | |
 | 23 | Trocar a senha | Em Minha conta, trocar a senha | Exige a senha atual | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Com Senha atual vazia, o Chrome barrou o envio com "Preencha este campo." Com a senha atual errada, o app recusou com "A senha atual não confere." Com a senha atual correta, o app mostrou "Senha salva. Os outros aparelhos foram desconectados." | ✅ | |
 | 24 | Encerrar a conta | Com conta descartável, encerrar; criar de novo com o mesmo e-mail | Conta nova, zerada | Rômulo executou, com uma conta descartável criada para o teste. Ao encerrar, o app mostrou "Sua conta foi encerrada e seus dados pessoais foram apagados. Obrigado por ter contribuído." Criei a conta de novo com o mesmo e-mail e ela abriu com saldo 0 e sem registros. A conta descartável não tinha saldo nem registros antes de encerrar, então este teste mostra que o e-mail pode ser reaproveitado, mas não prova a remoção de dados. | ✅ | |
+
 ## Testes de API (opcional)
 
 | Endereço | Esperado | Obtido |
@@ -62,8 +64,23 @@
 
 ## Defeitos encontrados
 
-Não achei defeito. Só testei o caso 6, que passou, então isso não diz nada sobre os outros 23.
+Nenhum defeito encontrado nos casos executados. Nenhuma *issue* foi aberta.
 
 ## Conclusão
 
-Dos 24 casos, 1 foi testado e passou (caso 6). Também testei os 3 endereços de API opcionais, que responderam como o esperado. Os outros 23 casos ficaram como "não testado": eu só tinha acesso à conta de operador e não tinha conta de cidadão nem de gestão. Esses casos precisam ser feitos com o Cauã (cidadão) e o Matheus (gestão).
+Dos 24 casos, **18 foram executados e passaram** (1, 2, 3, 4, 6, 8, 10, 11 e 15 a 24). Os 3 endereços de API opcionais também responderam como o esperado.
+
+**6 casos não foram testados:**
+
+| Caso | Motivo |
+|------|--------|
+| 5 | Precisa entrar com a conta Google do Cauã (cidadão) |
+| 7, 13, 14 | Precisam da conta de gestão, que só o Matheus tem |
+| 9 | Exige esperar 10 minutos entre os passos |
+| 12 | Precisa de uma segunda conta de cidadão, a menos de 30 m do primeiro registro |
+
+Ressalvas dos casos executados:
+- **Casos 16 e 17:** o app responde "Código inválido, expirado ou já utilizado." nos dois, sem separar o motivo. O motivo foi deduzido pelo tempo decorrido e pela repetição do código.
+- **Caso 24:** a conta descartável não tinha saldo nem registros, então o teste mostra que o e-mail pode ser reaproveitado, mas não prova a remoção de dados.
+
+*Conclusão atualizada pelo Matheus a partir da tabela de resultados.*
