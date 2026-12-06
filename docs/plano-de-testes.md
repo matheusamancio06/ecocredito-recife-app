@@ -49,8 +49,8 @@
 
 | Nº | Caso | Passos | Resultado esperado | Resultado obtido | OK? | Issue |
 |----|------|--------|--------------------|------------------|-----|-------|
-| 22 | Baixar meus dados | Em Minha conta, baixar os dados e abrir o arquivo | Traz o e-mail e não traz senha | não testado: não tenho conta de cidadão | | |
-| 23 | Trocar a senha | Em Minha conta, trocar a senha | Exige a senha atual | não testado: não tenho conta com senha | | |
+| 22 | Baixar meus dados | Em Minha conta, baixar os dados e abrir o arquivo | Traz o e-mail e não traz senha | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Baixei o arquivo meus-dados-ecocredito-2026-12-06.json e abri. Ele traz o e-mail e os dados da conta (registro OC-2026-000002, duas entregas de vidro, lançamentos +90, +30 e −100, troca SIM-6E12CFC5). Não traz a senha: só aparece "tem_senha": true, e uma observação diz que o sistema guarda apenas um resumo criptográfico. | ✅ | |
+| 23 | Trocar a senha | Em Minha conta, trocar a senha | Exige a senha atual | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Com Senha atual vazia, o Chrome barrou o envio com "Preencha este campo." Com a senha atual errada, o app recusou com "A senha atual não confere." Com a senha atual correta, o app mostrou "Senha salva. Os outros aparelhos foram desconectados." | ✅ | |
 | 24 | Encerrar a conta | Com conta descartável, encerrar; criar de novo com o mesmo e-mail | Conta nova, zerada | não testado: não tenho conta descartável | | |
 
 ## Testes de API (opcional)
