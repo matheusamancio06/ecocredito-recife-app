@@ -3,7 +3,7 @@
 - **Data:** 04/12/2026
 - **Site:** https://ecocredito-recife-app.vercel.app
 - **Computador:** Chrome 157.0.8103.79 (64 bits) no Windows
-- **Celular:** iPhone 15, Chrome 449.2.1027427929
+- **Celular:** iPhone 15, Chrome para iOS
 - **Testadores:** Rômulo (operador), Cauã (cidadão), Matheus (gestão)
 - **Verificação inicial:** `/api/saude` respondeu `"ok":true`, `"banco":"ok"`, migração 3 de 3.
 - **Dados de teste:** nas observações dos registros, escrevi `[TESTE]` no começo.
@@ -58,9 +58,9 @@
 
 | Endereço | Esperado | Obtido |
 |----------|----------|--------|
-| | `/api/materiais` | Responde | Respondeu `"ok":true` com 6 materiais (óleo, eletrônicos, alumínio, PET, vidro, papelão); vidro = 30 EcoCoins por kg |
+| `/api/materiais` | Responde | Respondeu `"ok":true` com 6 materiais (óleo, eletrônicos, alumínio, PET, vidro, papelão); vidro = 30 EcoCoins por kg |
 | `/api/pontos?categoria=ENTULHO&lat=-8.05&lng=-34.9&limite=3` | Responde | Respondeu `"ok":true`, `"total":3`, 3 ecoestações (Torre, Campo Grande, Arruda), ordenadas por distância |
-| `/api/carteira` sem login | Erro 401 | Respondeu `"ok":false,"error":"Sessão expirada. Entre de novo."`; código HTTP não conferido |
+| `/api/carteira` sem login | Erro 401 | Respondeu `"ok":false,"error":"Sessão expirada. Entre de novo."`; status HTTP 401 Unauthorized, conferido no F12 (aba Rede), em janela anônima |
 
 ## Defeitos encontrados
 
