@@ -84,7 +84,6 @@ public/           service worker (sw.js) e página offline
 ### Troca por Capiba
 ![Tela troca por Capiba](docs/telas/capiba.png)
 
-
 ## Equipe e papéis (AV2)
 
 Equipe de 3 integrantes, ADS · Uninassau Recife Graças · Prof. Breno Holanda.
