@@ -61,6 +61,22 @@ public/           service worker (sw.js) e página offline
 .github/          workflows: ci.yml (testes) e keep-alive.yml (monitor diário)
 ```
 
+## Telas
+
+### Entrar
+![Tela de entrar](docs/telas/entrar.png)
+
+### Minha conta
+![Tela minha conta](docs/telas/minha-conta.png)
+
+### Meus registros
+![Tela meus registros](docs/telas/meus-registros.png)
+
+### Onde descartar e entregar
+![Tela onde descartar e entregar](docs/telas/onde-descartar.png)
+------------------------------------------------------------------------
+
+
 ## Equipe e papéis (AV2)
 
 Equipe de 3 integrantes, ADS · Uninassau Recife Graças · Prof. Breno Holanda.
