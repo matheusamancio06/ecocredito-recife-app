@@ -32,7 +32,7 @@
 | 11 | Registrar sem foto ou sem ponto | Tentar sem foto; tentar sem marcar o ponto | O app recusa | Rômulo executou. Sem foto: o envio foi bloqueado pelo Chrome com o aviso "Selecione um arquivo." (campo obrigatório do formulário). Sem ponto: o app mostrou "Marque no mapa onde está o entulho." Nenhum registro foi criado nas duas tentativas. | ✅ | |
 | 12 | Segundo registro a menos de 30 m | Outra conta registra a menos de 30 m do mesmo ponto | Vira confirmação, não um registro novo | não testado: precisa de duas contas de cidadão | | |
 | 13 | Baixa como removido, com foto | Gestão dá baixa como removido, com foto | O cidadão vê antes e depois | não testado: só o Matheus tem a conta de gestão | | |
-| 14 | Baixa "Não procedente" sem motivo | Com foto; sem foto; só com espaços no campo (captura de tela de cada) | O app recusa e pede o motivo | não testado: só o Matheus tem a conta de gestão | | |
+| 14 | Baixa "Não procedente" sem motivo | Com foto; sem foto; só com espaços no campo (captura de tela de cada) | O app recusa e pede o motivo | Matheus executou com a conta de gestão, num registro de teste, escolhendo "Não procedente". **Sem foto e sem observação:** o app recusou e mostrou a mensagem do mínimo de 3 caracteres, e o registro continuou aberto. **Sem foto e com observação preenchida:** o app deu a baixa, como esperado, porque a foto é opcional. **Não testados na tela:** com foto e sem observação, e só com espaços. O caso dos espaços tem teste automático (`repo.test.ts`, observação `" "` recusada). | ✅ | |
 
 ## Reciclar e EcoCoins
 
@@ -68,18 +68,19 @@ Nenhum defeito encontrado nos casos executados. Nenhuma *issue* foi aberta.
 
 ## Conclusão
 
-Dos 24 casos, **18 foram executados e passaram** (1, 2, 3, 4, 6, 8, 10, 11 e 15 a 24). Os 3 endereços de API opcionais também responderam como o esperado.
+Dos 24 casos, **19 foram executados e passaram** (1, 2, 3, 4, 6, 8, 10, 11, 14 e 15 a 24). Os 3 endereços de API opcionais também responderam como o esperado.
 
-**6 casos não foram testados:**
+**5 casos não foram testados:**
 
 | Caso | Motivo |
 |------|--------|
 | 5 | Precisa entrar com a conta Google do Cauã (cidadão) |
-| 7, 13, 14 | Precisam da conta de gestão, que só o Matheus tem |
+| 7, 13 | Precisam da conta de gestão, que só o Matheus tem |
 | 9 | Exige esperar 10 minutos entre os passos |
 | 12 | Precisa de uma segunda conta de cidadão, a menos de 30 m do primeiro registro |
 
 Ressalvas dos casos executados:
+- **Caso 14:** a recusa foi vista na tela só sem foto e sem observação. As variações "com foto" e "só com espaços" não foram refeitas na tela.
 - **Casos 16 e 17:** o app responde "Código inválido, expirado ou já utilizado." nos dois, sem separar o motivo. O motivo foi deduzido pelo tempo decorrido e pela repetição do código.
 - **Caso 24:** a conta descartável não tinha saldo nem registros, então o teste mostra que o e-mail pode ser reaproveitado, mas não prova a remoção de dados.
 
