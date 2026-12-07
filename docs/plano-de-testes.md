@@ -31,7 +31,7 @@
 | 10 | Registrar com foto e ponto no mapa | Cidadão registra entulho com foto e ponto marcado | Aparece como Aberto em Meus registros | Rômulo executou, com a conta cesarromulo35+cidadao@gmail.com. Registrei com uma foto e um ponto no mapa, com [TESTE] nas observações. Em Meus registros apareceu o registro "Macaxeira", 06/12/2026 14:55, protocolo OC-2026-000002, com a situação Aberto. | ✅ | |
 | 11 | Registrar sem foto ou sem ponto | Tentar sem foto; tentar sem marcar o ponto | O app recusa | Rômulo executou. Sem foto: o envio foi bloqueado pelo Chrome com o aviso "Selecione um arquivo." (campo obrigatório do formulário). Sem ponto: o app mostrou "Marque no mapa onde está o entulho." Nenhum registro foi criado nas duas tentativas. | ✅ | |
 | 12 | Segundo registro a menos de 30 m | Outra conta registra a menos de 30 m do mesmo ponto | Vira confirmação, não um registro novo | não testado: precisa de duas contas de cidadão | | |
-| 13 | Baixa como removido, com foto | Gestão dá baixa como removido, com foto | O cidadão vê antes e depois | não testado: só o Matheus tem a conta de gestão | | |
+| 13 | Baixa como removido, com foto | Gestão dá baixa como removido, com foto | O cidadão vê antes e depois | Matheus executou. Um registro de teste, criado por uma conta de cidadão em janela anônima, recebeu a baixa "Entulho removido", com foto, pela conta de gestão. Na conta do cidadão, o registro passou a aparecer como "Baixado". A conferência das fotos de antes e depois na tela do cidadão não foi anotada. | ✅ | |
 | 14 | Baixa "Não procedente" sem motivo | Com foto; sem foto; só com espaços no campo (captura de tela de cada) | O app recusa e pede o motivo | Matheus executou com a conta de gestão, num registro de teste, com "Não procedente" marcado. **Sem foto e sem observação:** o app recusou, com a mensagem do mínimo de 3 caracteres, e o registro continuou aberto. **Depois de digitar o motivo:** a baixa foi dada e o registro ficou "Não procedente". Numa tentativa anterior o registro saiu como "Baixado"; a opção marcada não foi conferida (o formulário abre com "Entulho removido" marcado), então essa tentativa não conta como defeito. **Não testados na tela:** com foto e sem observação, e só com espaços. O caso dos espaços tem teste automático (`repo.test.ts`, observação `" "` recusada). | ✅ | |
 
 ## Reciclar e EcoCoins
@@ -68,18 +68,18 @@ Nenhum defeito encontrado nos casos executados. Nenhuma *issue* foi aberta.
 
 ## Conclusão
 
-Dos 24 casos, **20 foram executados e passaram** (1, 2, 3, 4, 6, 7, 8, 10, 11, 14 e 15 a 24). Os 3 endereços de API opcionais também responderam como o esperado.
+Dos 24 casos, **21 foram executados e passaram** (1, 2, 3, 4, 6, 7, 8, 10, 11, 13, 14 e 15 a 24). Os 3 endereços de API opcionais também responderam como o esperado.
 
-**4 casos não foram testados:**
+**3 casos não foram testados:**
 
 | Caso | Motivo |
 |------|--------|
 | 5 | Precisa entrar com a conta Google do Cauã (cidadão) |
-| 13 | Precisa da conta de gestão e de um registro aberto: baixa como removido, com foto |
 | 9 | Exige esperar 10 minutos entre os passos |
 | 12 | Precisa de uma segunda conta de cidadão, a menos de 30 m do primeiro registro |
 
 Ressalvas dos casos executados:
+- **Caso 13:** confirmado que o cidadão vê o registro como "Baixado" depois da baixa com foto. As fotos de antes e depois não foram conferidas uma a uma na tela.
 - **Caso 14:** a recusa foi vista na tela só sem foto e sem observação. As variações "com foto" e "só com espaços" não foram refeitas na tela. O formulário de baixa abre com "Entulho removido" marcado, e quem esquece de trocar para "Não procedente" dá a baixa como removida sem precisar de motivo. Isso é o comportamento projetado, mas é um ponto de atenção de usabilidade.
 - **Casos 16 e 17:** o app responde "Código inválido, expirado ou já utilizado." nos dois, sem separar o motivo. O motivo foi deduzido pelo tempo decorrido e pela repetição do código.
 - **Caso 24:** a conta descartável não tinha saldo nem registros, então o teste mostra que o e-mail pode ser reaproveitado, mas não prova a remoção de dados.
