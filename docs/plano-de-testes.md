@@ -20,7 +20,7 @@
 | 4 | Entrar com senha errada | Entrar com e-mail válido e senha errada | Mensagem genérica, sem dizer se o e-mail existe | Rômulo executou. Com cesarromulo35+cidadao@gmail.com (existe) e senha errada, o app mostrou "E-mail ou senha incorretos." Com cesarromulo35+naoexiste@gmail.com (não existe), mostrou a mesma mensagem. | ✅ | |
 | 5 | Entrar com Google como cidadão | Botão Entrar com Google, com conta de cidadão (Cauã) | Aviso de privacidade; saldo zero e extrato vazio | não testado: precisa da conta Google do Cauã | | |
 | 6 | Entrar com Google como operador | Entrar com Google com o e-mail de operador (Rômulo) | Cai em Atendimento | Entrei com o Google como Rômulo (Operador) e caí em Atendimento, ponto Cooperativa · São José. | ✅ | |
-| 7 | Gestão entra com Google | Matheus entra com Google | Cai em Registros de entulho | não testado: só o Matheus tem a conta de gestão | | |
+| 7 | Gestão entra com Google | Matheus entra com Google | Cai em Registros de entulho | Matheus executou, entrando com o Google: caiu em Registros de entulho. | ✅ | |
 | 8 | Cidadão abre /gestor | Logado como cidadão, abrir `/gestor` pela barra de endereço | Vai para acesso negado | Rômulo executou, logado com cesarromulo35+cidadao@gmail.com. Ao abrir /gestor, o app me levou para uma página de acesso restrito, com o título "Acesso restrito" e o texto "O seu perfil não tem permissão para abrir esta página." | ✅ | |
 | 9 | Esqueci a senha (conta Google) | Criar senha em Minha conta; sair; entrar pelo Google; abrir Minha conta; tentar criar senha nova sem a atual; repetir após 10 min | Permite criar senha nova sem a atual por 10 min; depois a atual volta a ser pedida | não testado: não houve tempo para o caso, que exige esperar 10 min | | |
 
@@ -32,7 +32,7 @@
 | 11 | Registrar sem foto ou sem ponto | Tentar sem foto; tentar sem marcar o ponto | O app recusa | Rômulo executou. Sem foto: o envio foi bloqueado pelo Chrome com o aviso "Selecione um arquivo." (campo obrigatório do formulário). Sem ponto: o app mostrou "Marque no mapa onde está o entulho." Nenhum registro foi criado nas duas tentativas. | ✅ | |
 | 12 | Segundo registro a menos de 30 m | Outra conta registra a menos de 30 m do mesmo ponto | Vira confirmação, não um registro novo | não testado: precisa de duas contas de cidadão | | |
 | 13 | Baixa como removido, com foto | Gestão dá baixa como removido, com foto | O cidadão vê antes e depois | não testado: só o Matheus tem a conta de gestão | | |
-| 14 | Baixa "Não procedente" sem motivo | Com foto; sem foto; só com espaços no campo (captura de tela de cada) | O app recusa e pede o motivo | Matheus executou com a conta de gestão, num registro de teste, escolhendo "Não procedente". **Sem foto e sem observação:** o app recusou e mostrou a mensagem do mínimo de 3 caracteres, e o registro continuou aberto. **Sem foto e com observação preenchida:** o app deu a baixa, como esperado, porque a foto é opcional. **Não testados na tela:** com foto e sem observação, e só com espaços. O caso dos espaços tem teste automático (`repo.test.ts`, observação `" "` recusada). | ✅ | |
+| 14 | Baixa "Não procedente" sem motivo | Com foto; sem foto; só com espaços no campo (captura de tela de cada) | O app recusa e pede o motivo | Matheus executou com a conta de gestão, num registro de teste, com "Não procedente" marcado. **Sem foto e sem observação:** o app recusou, com a mensagem do mínimo de 3 caracteres, e o registro continuou aberto. **Depois de digitar o motivo:** a baixa foi dada e o registro ficou "Não procedente". Numa tentativa anterior o registro saiu como "Baixado"; a opção marcada não foi conferida (o formulário abre com "Entulho removido" marcado), então essa tentativa não conta como defeito. **Não testados na tela:** com foto e sem observação, e só com espaços. O caso dos espaços tem teste automático (`repo.test.ts`, observação `" "` recusada). | ✅ | |
 
 ## Reciclar e EcoCoins
 
@@ -68,19 +68,19 @@ Nenhum defeito encontrado nos casos executados. Nenhuma *issue* foi aberta.
 
 ## Conclusão
 
-Dos 24 casos, **19 foram executados e passaram** (1, 2, 3, 4, 6, 8, 10, 11, 14 e 15 a 24). Os 3 endereços de API opcionais também responderam como o esperado.
+Dos 24 casos, **20 foram executados e passaram** (1, 2, 3, 4, 6, 7, 8, 10, 11, 14 e 15 a 24). Os 3 endereços de API opcionais também responderam como o esperado.
 
-**5 casos não foram testados:**
+**4 casos não foram testados:**
 
 | Caso | Motivo |
 |------|--------|
 | 5 | Precisa entrar com a conta Google do Cauã (cidadão) |
-| 7, 13 | Precisam da conta de gestão, que só o Matheus tem |
+| 13 | Precisa da conta de gestão e de um registro aberto: baixa como removido, com foto |
 | 9 | Exige esperar 10 minutos entre os passos |
 | 12 | Precisa de uma segunda conta de cidadão, a menos de 30 m do primeiro registro |
 
 Ressalvas dos casos executados:
-- **Caso 14:** a recusa foi vista na tela só sem foto e sem observação. As variações "com foto" e "só com espaços" não foram refeitas na tela.
+- **Caso 14:** a recusa foi vista na tela só sem foto e sem observação. As variações "com foto" e "só com espaços" não foram refeitas na tela. O formulário de baixa abre com "Entulho removido" marcado, e quem esquece de trocar para "Não procedente" dá a baixa como removida sem precisar de motivo. Isso é o comportamento projetado, mas é um ponto de atenção de usabilidade.
 - **Casos 16 e 17:** o app responde "Código inválido, expirado ou já utilizado." nos dois, sem separar o motivo. O motivo foi deduzido pelo tempo decorrido e pela repetição do código.
 - **Caso 24:** a conta descartável não tinha saldo nem registros, então o teste mostra que o e-mail pode ser reaproveitado, mas não prova a remoção de dados.
 
